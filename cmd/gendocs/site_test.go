@@ -1,10 +1,13 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
+	"html"
 	"regexp"
 	"strings"
 	"testing"
+	"unicode/utf8"
 
 	"github.com/TheVicky1/GitVerse/internal/catalog"
 )
@@ -256,6 +259,109 @@ func TestSitePages_listLabelsTheTierColumns(t *testing.T) {
 	}
 	if strings.Contains(list, "Tiers: ") {
 		t.Error("an unlabelled tier line is back")
+	}
+}
+
+// Every indexed page must have valid JSON-LD, a canonical URL in the
+// sitemap, a useful title and a meta description.
+func TestSitePages_jsonLDAndCanonicalIntegrity(t *testing.T) {
+	pages, err := sitePages()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Build a lookup set of sitemap URLs.
+	sitemap := make(map[string]bool)
+	for _, u := range sitemapURLs() {
+		sitemap[u] = true
+	}
+
+	jsonLDRe := regexp.MustCompile(
+		`(?s)<script type="application/ld\+json">(.*?)</script>`,
+	)
+	canonicalRe := regexp.MustCompile(
+		`<link rel="canonical" href="([^"]+)">`,
+	)
+	titleRe := regexp.MustCompile(
+		`(?s)<title>(.*?)</title>`,
+	)
+	descriptionRe := regexp.MustCompile(
+		`<meta name="description" content="([^"]*)">`,
+	)
+
+	for path, body := range pages {
+		// Only validate HTML pages.
+		if !strings.HasSuffix(path, ".html") {
+			continue
+		}
+
+		pageHTML := string(body)
+
+		// Skip pages explicitly marked as noindex.
+		if strings.Contains(pageHTML, `<meta name="robots" content="noindex">`) {
+			continue
+		}
+
+		// 1. Validate JSON-LD.
+		blocks := jsonLDRe.FindAllStringSubmatch(pageHTML, -1)
+
+		if len(blocks) == 0 {
+			t.Errorf("%s: no JSON-LD blocks found", path)
+		}
+
+		for i, block := range blocks {
+			var schema map[string]interface{}
+
+			if err := json.Unmarshal([]byte(block[1]), &schema); err != nil {
+				t.Errorf("%s: JSON-LD block %d contains invalid JSON: %v",
+					path, i+1, err)
+				continue
+			}
+
+			if context, ok := schema["@context"].(string); !ok ||
+				context != "https://schema.org" {
+				t.Errorf("%s: JSON-LD block %d has invalid @context",
+					path, i+1)
+			}
+
+			if typ, ok := schema["@type"].(string); !ok ||
+				strings.TrimSpace(typ) == "" {
+				t.Errorf("%s: JSON-LD block %d has missing or empty @type",
+					path, i+1)
+			}
+		}
+
+		// 2. Validate canonical URL against the sitemap.
+		canonicals := canonicalRe.FindAllStringSubmatch(pageHTML, -1)
+
+		if len(canonicals) != 1 {
+			t.Errorf("%s: expected exactly one canonical link, found %d",
+				path, len(canonicals))
+		} else if !sitemap[canonicals[0][1]] {
+			t.Errorf("%s: canonical URL %q is not present in sitemap",
+				path, canonicals[0][1])
+		}
+
+		// 3. Validate page title.
+		title := titleRe.FindStringSubmatch(pageHTML)
+
+		if len(title) < 2 || strings.TrimSpace(title[1]) == "" {
+			t.Errorf("%s: page title is missing or empty", path)
+		} else {
+			decodedTitle := strings.TrimSpace(html.UnescapeString(title[1]))
+			if utf8.RuneCountInString(decodedTitle) > 65 {
+				t.Errorf("%s: page title exceeds 65 characters: %q",
+					path, decodedTitle)
+			}
+		}
+
+		// 4. Validate meta description.
+		description := descriptionRe.FindStringSubmatch(pageHTML)
+
+		if len(description) < 2 ||
+			strings.TrimSpace(html.UnescapeString(description[1])) == "" {
+			t.Errorf("%s: meta description is missing or empty", path)
+		}
 	}
 }
 

@@ -114,7 +114,7 @@ If a maintainer **squash-merges** the pull request, all its commits are combined
 
 ## 4. Why GitVerse shows the tier only
 
-For most achievements, GitVerse shows both the official tier and a live count (for example merged pull requests for Pull Shark). Pair Extraordinaire is different: GitVerse shows **only the official tier, with no counter**.
+For the other tiered achievements (Pull Shark, Starstruck and Galaxy Brain), GitVerse shows both the official tier and a live count, for example merged pull requests for Pull Shark. Pair Extraordinaire is also tiered, but GitVerse shows **only the official tier, with no counter**.
 
 The reason is that GitHub's rule for which co-authored commits count is **not public**, and it cannot be reliably reproduced through public search:
 

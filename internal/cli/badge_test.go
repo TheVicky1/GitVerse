@@ -24,3 +24,14 @@ func TestBadgeSelection(t *testing.T) {
 		t.Fatalf("unexpected report: %+v", r)
 	}
 }
+
+func TestTrailingBadgeRequiresSlug(t *testing.T) {
+	for _, flag := range []string{"--badge", "-badge"} {
+		t.Run(flag, func(t *testing.T) {
+			err := Run([]string{"octocat", flag}, "test")
+			if err == nil || err.Error() != "--badge requires a slug" {
+				t.Fatalf("expected missing badge slug, got %v", err)
+			}
+		})
+	}
+}

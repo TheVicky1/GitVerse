@@ -10,8 +10,10 @@ import (
 	"testing"
 	"unicode/utf8"
 
+	"github.com/TheVicky1/GitVerse/internal/catalog"
 	"github.com/TheVicky1/GitVerse/internal/counters"
 	"github.com/TheVicky1/GitVerse/internal/fixtures"
+	"github.com/TheVicky1/GitVerse/internal/official"
 	"github.com/TheVicky1/GitVerse/internal/report"
 )
 
@@ -290,5 +292,41 @@ func TestText_coloursEachTierInItsMetal(t *testing.T) {
 	})
 	if l := line(text(t, silver, Options{Color: true}), "Pull Shark"); !strings.Contains(l, "\x1b[38;5;250m●") {
 		t.Errorf("tier 3 is silver: %q", l)
+	}
+}
+
+func TestSelectedBadgeDetails(t *testing.T) {
+	row := report.Row{
+		Slug: "pull-shark", Name: "Pull Shark", Kind: catalog.Earnable,
+		Status: report.Earned, Tier: 2, Tiers: []int{2, 16, 128, 1024},
+		Unlocked: "2024-02-09", Official: &official.Detail{Milestones: []official.Milestone{
+			{Label: "2nd pull request merged"},
+			{Label: "16th pull request merged"},
+		}},
+	}
+	r := &report.Report{User: "octocat", Achievements: []report.Row{row}}
+	want := "Unlocked: 2024-02-09\n      Milestone history:\n      ↳ 2nd pull request merged\n      ↳ 16th pull request merged"
+	if got := text(t, r, Options{All: true, BadgeDetails: true}); !strings.Contains(got, want) {
+		t.Fatalf("selected output lacks full history:\n%s", got)
+	}
+	for _, opt := range []Options{{}, {All: true}} {
+		if got := text(t, r, opt); strings.Contains(got, "Unlocked:") || strings.Contains(got, "Milestone history:") {
+			t.Fatalf("unfiltered output contains selected details:\n%s", got)
+		}
+	}
+	var jsonOut bytes.Buffer
+	if err := JSON(&jsonOut, r); err != nil {
+		t.Fatal(err)
+	}
+	var decoded report.Report
+	if err := json.Unmarshal(jsonOut.Bytes(), &decoded); err != nil {
+		t.Fatal(err)
+	}
+	if got := decoded.Achievements[0]; got.Unlocked != row.Unlocked || len(got.Official.Milestones) != 2 {
+		t.Fatalf("JSON omitted existing metadata: %+v", got)
+	}
+	r.Achievements[0].Unlocked, r.Achievements[0].Official = "", nil
+	if got := text(t, r, Options{All: true, BadgeDetails: true}); strings.Contains(got, "Unlocked:") || strings.Contains(got, "Milestone history:") {
+		t.Fatalf("no official details should be invented:\n%s", got)
 	}
 }

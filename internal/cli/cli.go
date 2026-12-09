@@ -46,6 +46,9 @@ func Run(args []string, version string) error {
 	asJSON := fs.Bool("json", false, "")
 	noColor := fs.Bool("no-color", false, "")
 	showVersion := fs.Bool("version", false, "")
+	if n := len(args); n > 0 && (args[n-1] == "--badge" || args[n-1] == "-badge") {
+		return errors.New("--badge requires a slug")
+	}
 	if err := fs.Parse(Reorder(args)); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return nil
@@ -92,7 +95,7 @@ func Run(args []string, version string) error {
 	}
 	t := term.FromEnv()
 	color := !*noColor && os.Getenv("NO_COLOR") == "" && t.IsTerminalOutput() && t.IsColorEnabled()
-	render.Text(os.Stdout, r, render.Options{Color: color, All: *all || *badge != ""})
+	render.Text(os.Stdout, r, render.Options{Color: color, All: *all || *badge != "", BadgeDetails: *badge != ""})
 	if t.IsTerminalOutput() {
 		StarOnce(os.Stdout, color, StarMarker())
 	}

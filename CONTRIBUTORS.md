@@ -24,6 +24,7 @@ We celebrate every developer, designer, documentarian, and tester who has helped
 * [@AS0790](https://github.com/AS0790) (1 contribution)
 * [@ashishkzen1](https://github.com/ashishkzen1) (1 contribution)
 * [@jwalith4418-Mj](https://github.com/jwalith4418-Mj) (1 contribution)
+* [@MentalOfCrow](https://github.com/MentalOfCrow) (1 contribution)
 <!-- contributors:end -->
 
 ### Special Acknowledgments

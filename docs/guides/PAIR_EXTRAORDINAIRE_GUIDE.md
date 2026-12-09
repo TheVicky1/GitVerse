@@ -23,6 +23,7 @@ Two things to keep in mind:
 
 - The pull request has to be **merged**. A co-authored commit in an open or closed-without-merging pull request does not count.
 - Both the commit author and the credited co-author take part in the collaboration GitHub records for this achievement.
+- GitHub decides which co-authored pull requests count using its own private qualification rules. Treat the numbers above as GitHub's milestones, not as a count you can reproduce exactly yourself (see [section 4](#4-why-gitverse-shows-the-tier-only)).
 
 ---
 
@@ -58,6 +59,8 @@ Rules that make the trailer work:
     ```
 
     The numeric `<id>` is the user's account ID. You can find it in the `"id"` field of `https://api.github.com/users/<username>`.
+
+    Some older accounts still use the legacy no-reply form without the ID, `<username>@users.noreply.github.com`. It works too, as long as it is the address shown in the co-author's [email settings](https://github.com/settings/emails).
 
 If the email is not linked to a GitHub account, the commit still works, but GitHub cannot connect it to the co-author's profile, so it will not count toward their achievement.
 
@@ -103,6 +106,10 @@ When you edit a file on GitHub and click **Commit changes**:
 
 GitHub places the extended description after a blank line, so the trailer is formatted correctly.
 
+### Squash merges
+
+If a maintainer **squash-merges** the pull request, all its commits are combined into one new commit, and the maintainer can edit its message before merging. If the `Co-authored-by:` trailer is removed or edited away at that step, the co-author is not credited. When a pull request is going to be squash-merged, ask the maintainer to keep the trailer in the final commit message.
+
 ---
 
 ## 4. Why GitVerse shows the tier only
@@ -114,7 +121,7 @@ The reason is that GitHub's rule for which co-authored commits count is **not pu
 - Counting merged pull requests that contain a `Co-authored-by:` trailer gives numbers that do not match the tier GitHub actually awards.
 - The `co-author:` qualifier in GitHub's commit search also returns commits co-authored by other people, so it cannot be used to count one user's qualifying pull requests.
 
-Showing an estimate would therefore be misleading. Instead, GitVerse reports the verified tier GitHub has granted. In the badge catalog this is marked as `CounterNone`, with the reason: *"GitHub's counting rule is not public: tier only, no counter"*.
+Showing an estimate would therefore be misleading. Instead, GitVerse reports the verified tier GitHub has granted. If GitVerse cannot read GitHub's history for the badge (the detail request fails, or GitHub serves no history), it shows the tier as **at least x1**: the real tier may be higher. In the badge catalog this is marked as `CounterNone`, with the reason: *"GitHub's counting rule is not public: tier only, no counter"*.
 
 See the [GitVerse methodology](https://mygitverse.vercel.app/methodology/) for how GitVerse calibrates counts against official tiers and for the details behind this decision.
 
@@ -127,3 +134,4 @@ See the [GitVerse methodology](https://mygitverse.vercel.app/methodology/) for h
 - [ ] The trailer reads exactly `Co-authored-by: Name <email>`.
 - [ ] The email is verified on the co-author's GitHub account, or is their no-reply address.
 - [ ] Each co-author has their own trailer line.
+- [ ] If the pull request is squash-merged, the trailer is still in the final commit message.

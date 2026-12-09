@@ -356,8 +356,8 @@ GitVerse is crafted and maintained with care by **[Vicky Patel](https://github.c
 <table>
   <tr>
     <td align="center"><a href="https://github.com/TheVicky1"><img src="https://avatars.githubusercontent.com/u/224829651?v=4&s=100" width="72" height="72" alt="@TheVicky1" style="border-radius:50%;"/><br /><sub><b>@TheVicky1</b></sub></a></td>
-    <td align="center"><a href="https://github.com/mamoun123121314"><img src="https://avatars.githubusercontent.com/u/208660173?v=4&s=100" width="72" height="72" alt="@mamoun123121314" style="border-radius:50%;"/><br /><sub><b>@mamoun123121314</b></sub></a></td>
     <td align="center"><a href="https://github.com/apps/github-actions"><img src="https://avatars.githubusercontent.com/in/15368?v=4&s=100" width="72" height="72" alt="@github-actions[bot]" style="border-radius:50%;"/><br /><sub><b>@github-actions[bot]</b></sub></a></td>
+    <td align="center"><a href="https://github.com/mamoun123121314"><img src="https://avatars.githubusercontent.com/u/208660173?v=4&s=100" width="72" height="72" alt="@mamoun123121314" style="border-radius:50%;"/><br /><sub><b>@mamoun123121314</b></sub></a></td>
     <td align="center"><a href="https://github.com/apps/dependabot"><img src="https://avatars.githubusercontent.com/in/29110?v=4&s=100" width="72" height="72" alt="@dependabot[bot]" style="border-radius:50%;"/><br /><sub><b>@dependabot[bot]</b></sub></a></td>
     <td align="center"><a href="https://github.com/8Ashwinee"><img src="https://avatars.githubusercontent.com/u/202707407?v=4&s=100" width="72" height="72" alt="@8Ashwinee" style="border-radius:50%;"/><br /><sub><b>@8Ashwinee</b></sub></a></td>
     <td align="center"><a href="https://github.com/sude-nur11"><img src="https://avatars.githubusercontent.com/u/197759081?v=4&s=100" width="72" height="72" alt="@sude-nur11" style="border-radius:50%;"/><br /><sub><b>@sude-nur11</b></sub></a></td>

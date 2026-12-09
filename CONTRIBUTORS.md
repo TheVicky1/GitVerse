@@ -16,11 +16,11 @@ We celebrate every developer, designer, documentarian, and tester who has helped
 
 <!-- contributors:start -->
 * [@TheVicky1](https://github.com/TheVicky1) (396 contributions)
+* [@github-actions[bot]](https://github.com/apps/github-actions) (10 contributions)
 * [@mamoun123121314](https://github.com/mamoun123121314) (10 contributions)
-* [@github-actions[bot]](https://github.com/apps/github-actions) (9 contributions)
-* [@dependabot[bot]](https://github.com/apps/dependabot) (6 contributions)
+* [@dependabot[bot]](https://github.com/apps/dependabot) (8 contributions)
 * [@8Ashwinee](https://github.com/8Ashwinee) (5 contributions)
-* [@sude-nur11](https://github.com/sude-nur11) (2 contributions)
+* [@sude-nur11](https://github.com/sude-nur11) (3 contributions)
 * [@AS0790](https://github.com/AS0790) (1 contribution)
 * [@ashishkzen1](https://github.com/ashishkzen1) (1 contribution)
 * [@jwalith4418-Mj](https://github.com/jwalith4418-Mj) (1 contribution)

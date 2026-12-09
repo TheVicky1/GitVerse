@@ -97,7 +97,16 @@ class FakeDocument {
   addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); }
   dispatch(type, ev) { (this.listeners[type] || []).forEach((fn) => fn(ev)); }
   click(target) { this.dispatch("click", { target }); }
-  key(key) { this.dispatch("keydown", { key }); }
+  key(key, options = {}) {
+    const event = {
+      key,
+      defaultPrevented: false,
+      preventDefault() { this.defaultPrevented = true; },
+      ...options,
+    };
+    this.dispatch("keydown", event);
+    return event;
+  }
   getElementById(id) { return this.all.find((e) => e.getAttribute("id") === id) || null; }
   querySelector(sel) { return this.all.find((e) => matches(e, sel)) || null; }
   querySelectorAll(sel) { return this.all.filter((e) => matches(e, sel)); }
@@ -174,6 +183,10 @@ const json = (body, ok = true) => () => Promise.resolve({ ok, json: () => Promis
 // load runs a script file in a fresh context and returns the page it ran against.
 function loadApp(opts = {}) {
   const page = buildPage();
+  if (opts.lookup) {
+    page.lookup = new FakeEl(page.doc, "input", { name: "u" });
+    new FakeEl(page.doc, "form", { id: "check-form" }, [page.lookup]);
+  }
   const ctx = sandbox(page.doc, {
     local: opts.local || fakeStorage(),
     session: opts.session || fakeStorage(),
@@ -184,6 +197,42 @@ function loadApp(opts = {}) {
   vm.runInContext(APP_JS, ctx, { filename: "app.js" });
   return page;
 }
+
+test("app.js: slash focuses the username field when the lookup form is present", () => {
+  const { doc, themeBtn, lookup } = loadApp({ lookup: true });
+  themeBtn.focus();
+  const event = doc.key("/", { shiftKey: true });
+  assert.equal(doc.activeElement, lookup);
+  assert.equal(event.defaultPrevented, true);
+});
+
+test("app.js: slash is left alone in editable fields", () => {
+  const { doc, lookup } = loadApp({ lookup: true });
+  const editable = new FakeEl(doc, "div");
+  editable.isContentEditable = true;
+  const fields = [lookup, new FakeEl(doc, "input"), new FakeEl(doc, "textarea"), new FakeEl(doc, "select"), editable];
+  for (const field of fields) {
+    field.focus();
+    assert.equal(doc.key("/").defaultPrevented, false);
+    assert.equal(doc.activeElement, field);
+  }
+});
+
+test("app.js: slash respects other shortcuts, composition and previous listeners", () => {
+  const { doc, themeBtn } = loadApp({ lookup: true });
+  themeBtn.focus();
+  for (const option of ["ctrlKey", "metaKey", "altKey", "isComposing", "defaultPrevented"]) {
+    assert.equal(doc.key("/", { [option]: true }).defaultPrevented, option === "defaultPrevented");
+    assert.equal(doc.activeElement, themeBtn);
+  }
+});
+
+test("app.js: slash does nothing on a page without the lookup form", () => {
+  const { doc, themeBtn } = loadApp();
+  themeBtn.focus();
+  assert.equal(doc.key("/").defaultPrevented, false);
+  assert.equal(doc.activeElement, themeBtn);
+});
 
 // ---- theme.js -------------------------------------------------------------------------
 

@@ -241,8 +241,18 @@
         copy(t.dataset.copy, function () { t.textContent = "Copied"; track("cli_copy"); });
       }
     });
-    // Escape closes the open mobile menu and hands focus back to its button.
+    var form = document.getElementById("check-form");
+    var input = form && form.querySelector('input[name="u"]');
     document.addEventListener("keydown", function (e) {
+      if (e.key === "/" && input && !e.defaultPrevented && !e.isComposing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        var active = document.activeElement;
+        if (active && (active.matches("input,textarea,select") || active.isContentEditable)) return;
+        e.preventDefault();
+        input.focus();
+        return;
+      }
+
+      // Escape closes the open mobile menu and hands focus back to its button.
       if (e.key !== "Escape") return;
       var nav = document.getElementById("site-nav");
       var btn = document.querySelector("[data-menu]");
@@ -272,9 +282,7 @@
     Array.prototype.slice.call(document.images).forEach(function (img) {
       if (img.complete && img.naturalWidth === 0) fallback(img);
     });
-    var form = document.getElementById("check-form");
     if (form && form.addEventListener) {
-      var input = form.querySelector('input[name="u"]');
       var btn = form.querySelector('button[type="submit"]') || form.querySelector('button');
       // Trim as the user types: the browser validates the pattern before submit fires, so a
       // pasted " octocat " would be refused if it were only trimmed on submit.

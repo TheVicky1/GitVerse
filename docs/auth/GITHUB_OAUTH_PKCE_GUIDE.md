@@ -1,6 +1,6 @@
 # GitHub OAuth App Registration & PKCE Flow Guide
 
-This guide walks contributors through registering a local GitHub OAuth App for `cmd/devserver` (`http://localhost:8787`) and explains how GitVerse implements PKCE (`S256`) and instant token revocation.
+This guide walks contributors through registering a local GitHub OAuth App for `cmd/devserver` (`http://localhost:8787`) and explains how GitVerse implements PKCE (`S256`) and attempted token revocation.
 
 ---
 
@@ -12,7 +12,7 @@ Create a dedicated GitHub OAuth App for local development at **GitHub → Settin
 |---|---|
 | **Application name** | `GitVerse Local Dev` (or any name you prefer) |
 | **Homepage URL** | `http://localhost:8787` |
-| **Authorization callback URL** | `http://localhost:8787/auth/callback/` |
+| **Authorization callback URL** | `http://localhost:8787/auth/callback` |
 
 > **Note:** `cmd/devserver/main.go` sets `BASE_URL` to `http://localhost:8787` and serves static files from `site/`. `web/handlers.go` passes `c.BaseURL + "/auth/callback"` as `redirect_uri`, which GitHub redirects to and `site/` serves with `Referrer-Policy: no-referrer` and `Cache-Control: no-store`.
 
@@ -56,7 +56,7 @@ The server listens on `127.0.0.1:8787` and exposes `http://localhost:8787`.
 
 ---
 
-## 3. PKCE (`S256`) + Instant Token Revocation Architecture
+## 3. PKCE (`S256`) + Token Revocation Attempt
 
 GitVerse never stores GitHub user tokens in a database, session store, or browser storage. Tokens exist only in volatile RAM for the duration of a single `POST /api/private` request.
 
@@ -99,5 +99,5 @@ Browser                    GitVerse (/auth/login & /api/private)          GitHub
 
 1. **Cookie & state verification:** `Config.Private` immediately clears the `gha_oauth` cookie (`MaxAge: -1`), validates `POST` with `application/x-www-form-urlencoded`, and calls `VerifyState` to check the HMAC signature, constant-time `Nonce` match, and `StateMaxAge` (`10 * time.Minute`).
 2. **PKCE token exchange:** `GitHub.Exchange` sends `client_id`, `client_secret`, `code`, `redirect_uri`, and `code_verifier` to `https://github.com/login/oauth/access_token`. Any refresh token is ignored.
-3. **Instant token revocation:** Immediately after `Exchange` succeeds, `Config.Private` registers a `defer` block that calls `GitHub.Revoke` (`DELETE /applications/{client_id}/token` with Basic Auth). It uses a fresh `context.WithTimeout(context.Background(), revokeTimeout)` (`revokeTimeout = 8 * time.Second`) so the token is revoked even if the client cancels the request or the report build times out.
-4. **Report compilation:** `GitHub.Login` and the report builder use the token in volatile RAM only, render the response, and let the deferred `Revoke` delete the token grant.
+3. **Token revocation attempt:** Immediately after `Exchange` succeeds, `Config.Private` registers a `defer` block that calls `GitHub.Revoke` (`DELETE /applications/{client_id}/token` with Basic Auth). It uses a fresh `context.WithTimeout(context.Background(), revokeTimeout)` (`revokeTimeout = 8 * time.Second`) so revocation is attempted even if the client cancels the request or the report build times out. If GitHub rejects the request or the attempt fails, the error is logged and the token may remain valid.
+4. **Report compilation:** `GitHub.Login` and the report builder use the token in volatile RAM only, render the response, and let the deferred `Revoke` attempt to delete the access token. The OAuth App grant remains and can be reused on a later sign-in.

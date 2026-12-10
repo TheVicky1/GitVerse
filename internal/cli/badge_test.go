@@ -35,3 +35,25 @@ func TestTrailingBadgeRequiresSlug(t *testing.T) {
 		})
 	}
 }
+
+func TestExplicitEmptyBadgeRequiresSlug(t *testing.T) {
+	for _, flag := range []string{"--badge", "-badge"} {
+		for _, value := range [][]string{{flag, ""}, {flag + "="}} {
+			t.Run(strings.Join(value, "_"), func(t *testing.T) {
+				// A deliberately invalid username prevents network calls if badge validation is skipped.
+				args := append([]string{"not/a/login"}, value...)
+				err := Run(args, "test")
+				if err == nil || err.Error() != "--badge requires a slug" {
+					t.Fatalf("expected missing badge slug, got %v", err)
+				}
+			})
+		}
+	}
+}
+
+func TestOmittedBadgeDoesNotRequireSlug(t *testing.T) {
+	err := Run([]string{"not/a/login"}, "test")
+	if err == nil || !strings.Contains(err.Error(), "not a GitHub username") {
+		t.Fatalf("expected normal username validation, got %v", err)
+	}
+}

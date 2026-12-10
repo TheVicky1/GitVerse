@@ -55,6 +55,15 @@ func Run(args []string, version string) error {
 		}
 		return err
 	}
+	if *badge == "" {
+		badgeSet := false
+		fs.Visit(func(f *flag.Flag) {
+			badgeSet = badgeSet || f.Name == "badge"
+		})
+		if badgeSet {
+			return errors.New("--badge requires a slug")
+		}
+	}
 	if *showVersion {
 		fmt.Println("gitverse", version)
 		return nil

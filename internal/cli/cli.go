@@ -46,7 +46,7 @@ func Run(args []string, version string) error {
 	asJSON := fs.Bool("json", false, "")
 	noColor := fs.Bool("no-color", false, "")
 	showVersion := fs.Bool("version", false, "")
-	if n := len(args); n > 0 && (args[n-1] == "--badge" || args[n-1] == "-badge") {
+	if n := len(args); n > 0 && (args[n-1] == "--badge" || args[n-1] == "-badge") && !hasHelpFlag(args) {
 		return errors.New("--badge requires a slug")
 	}
 	if err := fs.Parse(Reorder(args)); err != nil {
@@ -171,6 +171,15 @@ func selectBadge(r *report.Report, slug string) {
 			return
 		}
 	}
+}
+
+func hasHelpFlag(args []string) bool {
+	for _, a := range args {
+		if a == "-h" || a == "--help" || a == "-help" {
+			return true
+		}
+	}
+	return false
 }
 
 // Reorder puts flags before the username, so `gitverse torvalds --json` works.

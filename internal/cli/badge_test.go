@@ -66,4 +66,7 @@ func TestBadgeFollowedByAnotherFlagRequiresSlug(t *testing.T) {
 	if got := Reorder([]string{"octocat", "--badge", "--json"}); !reflect.DeepEqual(got, []string{"--badge", "--json", "octocat"}) {
 		t.Fatalf("unexpected reordered args: %v", got)
 	}
+	if err := Run([]string{"--help", "--badge"}, "test"); err != nil {
+		t.Fatalf("expected --help --badge to print help without error, got %v", err)
+	}
 }

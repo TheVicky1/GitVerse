@@ -6,6 +6,7 @@
 `gitverse completion <bash|zsh|fish|powershell>`
 
 ## Flags
+* `--badge <slug>`: Filter the report to a single achievement badge (with unlock date and milestone history).
 * `--all`: Print the complete catalog including retired and internal badges.
 * `--json`: Output raw structured JSON for automated pipelines.
 * `--no-color`: Output plain text without colors (also honours the `NO_COLOR` environment variable).

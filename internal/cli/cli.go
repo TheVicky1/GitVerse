@@ -8,10 +8,12 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/cli/go-gh/v2/pkg/api"
 	"github.com/cli/go-gh/v2/pkg/term"
 
+	"github.com/TheVicky1/GitVerse/internal/catalog"
 	"github.com/TheVicky1/GitVerse/internal/counters"
 	"github.com/TheVicky1/GitVerse/internal/official"
 	"github.com/TheVicky1/GitVerse/internal/render"
@@ -27,6 +29,7 @@ Usage:
 With no username, GitVerse checks the account signed in to GitHub CLI.
 
 Flags:
+  --badge slug show one catalog badge
   --all        also list the archive, every highlight and each badge's notes
   --json       print the report as JSON
   --no-color   plain text output (also honours NO_COLOR)
@@ -53,15 +56,31 @@ func Run(args []string, version string) error {
 	}
 	fs := flag.NewFlagSet("gitverse", flag.ContinueOnError)
 	fs.Usage = func() { fmt.Fprint(os.Stderr, usage) }
+	badge := fs.String("badge", "", "")
 	all := fs.Bool("all", false, "")
 	asJSON := fs.Bool("json", false, "")
 	noColor := fs.Bool("no-color", false, "")
 	showVersion := fs.Bool("version", false, "")
+	if n := len(args); n > 0 && (args[n-1] == "--badge" || args[n-1] == "-badge") && !hasHelpFlag(args) {
+		return errors.New("--badge requires a slug")
+	}
 	if err := fs.Parse(Reorder(args)); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return nil
 		}
 		return err
+	}
+	if *badge == "" {
+		badgeSet := false
+		fs.Visit(func(f *flag.Flag) {
+			badgeSet = badgeSet || f.Name == "badge"
+		})
+		if badgeSet {
+			return errors.New("--badge requires a slug")
+		}
+	}
+	if strings.HasPrefix(*badge, "-") {
+		return errors.New("--badge requires a slug")
 	}
 	if *showVersion {
 		fmt.Println("gitverse", version)
@@ -72,6 +91,9 @@ func Run(args []string, version string) error {
 		return errors.New("give at most one username")
 	}
 
+	if err := validateBadge(*badge); err != nil {
+		return err
+	}
 	counts := counters.New()
 	user := fs.Arg(0)
 	if user != "" && !official.IsLogin(user) {
@@ -92,12 +114,15 @@ func Run(args []string, version string) error {
 	if err != nil {
 		return err
 	}
+	if *badge != "" {
+		selectBadge(r, *badge)
+	}
 	if *asJSON {
 		return render.JSON(os.Stdout, r)
 	}
 	t := term.FromEnv()
 	color := !*noColor && os.Getenv("NO_COLOR") == "" && t.IsTerminalOutput() && t.IsColorEnabled()
-	render.Text(os.Stdout, r, render.Options{Color: color, All: *all})
+	render.Text(os.Stdout, r, render.Options{Color: color, All: *all || *badge != "", BadgeDetails: *badge != ""})
 	if t.IsTerminalOutput() {
 		StarOnce(os.Stdout, color, StarMarker())
 	}
@@ -142,10 +167,49 @@ func currentLogin() (string, error) {
 	return me.Login, nil
 }
 
+func validateBadge(slug string) error {
+	if _, ok := catalog.BySlug(slug); slug == "" || ok {
+		return nil
+	}
+	slugs := make([]string, 0, len(catalog.Achievements))
+	for _, badge := range catalog.Achievements {
+		slugs = append(slugs, badge.Slug)
+	}
+	return fmt.Errorf("unknown badge %q; valid badges: %s", slug, strings.Join(slugs, ", "))
+}
+
+func selectBadge(r *report.Report, slug string) {
+	for _, row := range r.Achievements {
+		if row.Slug == slug {
+			r.Achievements = []report.Row{row}
+			r.Highlights = nil
+			return
+		}
+	}
+}
+
+func hasHelpFlag(args []string) bool {
+	for _, a := range args {
+		if a == "-h" || a == "--help" || a == "-help" {
+			return true
+		}
+	}
+	return false
+}
+
 // Reorder puts flags before the username, so `gitverse torvalds --json` works.
 func Reorder(args []string) []string {
 	var flags, rest []string
-	for _, a := range args {
+	for i := 0; i < len(args); i++ {
+		a := args[i]
+		if a == "--badge" || a == "-badge" {
+			flags = append(flags, a)
+			if i+1 < len(args) && !strings.HasPrefix(args[i+1], "-") {
+				i++
+				flags = append(flags, args[i])
+			}
+			continue
+		}
 		if len(a) > 1 && a[0] == '-' {
 			flags = append(flags, a)
 		} else {

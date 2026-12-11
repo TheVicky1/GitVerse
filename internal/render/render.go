@@ -16,8 +16,9 @@ import (
 
 // Options picks what Text prints.
 type Options struct {
-	Color bool // ANSI colour and bold
-	All   bool // also the archive, every highlight and each badge's notes
+	Color        bool // ANSI colour and bold
+	All          bool // also the archive, every highlight and each badge's notes
+	BadgeDetails bool // show the selected badge's official unlock date and milestones
 }
 
 // StarURL is where the one-time star request points.
@@ -83,6 +84,9 @@ func Text(w io.Writer, r *report.Report, opt Options) {
 	rows := func(list []report.Row) {
 		for _, row := range list {
 			writeRow(w, s, cols, row, opt.All)
+			if opt.BadgeDetails {
+				writeBadgeDetails(w, s, row)
+			}
 		}
 	}
 
@@ -189,6 +193,18 @@ func writeRow(w io.Writer, s style, c columns, row report.Row, all bool) {
 	for _, note := range row.Notes {
 		if all || report.IsWarning(note) {
 			fmt.Fprintf(w, "      %s\n", s.dim("↳ "+note))
+		}
+	}
+}
+
+func writeBadgeDetails(w io.Writer, s style, row report.Row) {
+	if row.Unlocked != "" {
+		fmt.Fprintf(w, "      %s\n", s.dim("Unlocked: "+row.Unlocked))
+	}
+	if row.Official != nil && len(row.Official.Milestones) > 0 {
+		fmt.Fprintf(w, "      %s\n", s.dim("Milestone history:"))
+		for _, milestone := range row.Official.Milestones {
+			fmt.Fprintf(w, "      %s\n", s.dim("↳ "+milestone.Label))
 		}
 	}
 }

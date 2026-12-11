@@ -115,6 +115,9 @@ gitverse --all
 
 # 5. Output structured JSON for automation or shell scripts
 gitverse --json <username>
+
+# 6. Filter to a single achievement badge
+gitverse <username> --badge pull-shark
 ```
 
 ---

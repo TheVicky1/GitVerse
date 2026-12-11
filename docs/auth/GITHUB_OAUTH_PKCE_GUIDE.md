@@ -58,7 +58,7 @@ The server listens on `127.0.0.1:8787` and exposes `http://localhost:8787`.
 
 ## 3. PKCE (`S256`) + Token Revocation Attempt
 
-GitVerse never stores GitHub user tokens in a database, session store, or browser storage. Tokens exist only in volatile RAM for the duration of a single `POST /api/private` request.
+GitVerse never persists GitHub user tokens in a database, session store, or browser storage. Within GitVerse, the token is held only in volatile RAM for the duration of a single `POST /api/private` request and is then revoked on a best-effort basis via `defer` (if GitHub's revocation call fails, the token may remain valid on GitHub until it expires or is manually revoked).
 
 ```text
 Browser                    GitVerse (/auth/login & /api/private)          GitHub
@@ -87,12 +87,11 @@ Browser                    GitVerse (/auth/login & /api/private)          GitHub
    - A random 32-byte base64url PKCE `Verifier` (43 characters, meeting the RFC 7636 minimum).
    - An `Issued` Unix timestamp.
 2. `SignState` serializes `StateClaims` (`n`, `v`, `t`) and appends an HMAC-SHA256 signature using `STATE_SECRET` (`payload.signature`).
-3. `Config.Login` (`web/handlers.go`) sets the `gha_oauth` cookie with:
+3. `Config.Login` (`web/handlers.go`) sets the `Cache-Control: no-store` HTTP response header and sets the `gha_oauth` cookie with:
    - `HttpOnly: true`
    - `SameSite: Lax`
    - `Secure: !isLocalhost(c.BaseURL)` (`false` only on `localhost` / `127.0.0.1`)
    - `MaxAge: 600` (`StateMaxAge = 10 * time.Minute`)
-   - `Cache-Control: no-store`
 4. `GitHub.Authorize` redirects the user to `https://github.com/login/oauth/authorize` with `scope=repo`, `state=<nonce>`, `code_challenge=<Challenge(verifier)>`, `code_challenge_method=S256`, and `allow_signup=false`.
 
 ### Step 2: `POST /api/private` (`web/handlers.go`, `web/oauth.go`)

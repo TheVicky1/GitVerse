@@ -19,7 +19,7 @@ The **Galaxy Brain** achievement is awarded on GitHub when your replies in **Git
 
 - **Issues vs. Discussions:** GitHub Issues track actionable bugs, tasks, and feature requests. GitHub Discussions provide a forum for open-ended questions, design conversations, and community Q&A.
 - **Q&A Categories:** Only discussions in a category configured with the **Question and answer** discussion format support marking a reply as an **Accepted Answer**. General or Announcement categories do not count toward Galaxy Brain.
-- **Marking an Accepted Answer:** The discussion author or a repository maintainer with triage or write permissions can click **Mark as answer** on the reply that best resolves the question. Self-answers do not count toward the achievement.
+- **Marking an Accepted Answer:** The discussion author or any user with triage access or greater on the repository can click **Mark as answer** on the reply that best resolves the question. Self-answers do not count toward the achievement.
 
 ---
 
@@ -29,7 +29,7 @@ In GitVerse (`internal/catalog/catalog.go`, `internal/report/report.go`, and `cm
 
 - **GraphQL Auth Requirement:** Accepted discussion answers are queried through GitHub's GraphQL API (`internal/counters/counters.go`). In the CLI, you must be signed in (`gh auth login` or `GH_TOKEN`) to count accepted answers; otherwise GitVerse prints `run gh auth login to count accepted answers`.
 - **GitHub Community Discussions Cutoff (`2024-02-06`):** GitHub paused achievement qualification in `github.com/orgs/community` starting February 6, 2024 to deter automated spam. Because the GraphQL API cannot filter out those answers, GitVerse's counted total includes them and can run higher than what GitHub counts toward the badge.
-- **Official Tier Floor:** GitVerse always reads your unlocked badge tier from GitHub's profile and detail pages (`official`) and preserves that verified tier floor even if live API counts differ.
+- **Official Tier Floor:** When achievements are visible on the profile, GitVerse reads your unlocked badge tier from GitHub's profile and detail pages (`official`) and preserves that verified tier floor even if live API counts differ. If a user hides achievements on their profile, no official tier floor applies.
 
 ---
 

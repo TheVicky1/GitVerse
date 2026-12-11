@@ -1,6 +1,6 @@
 # Galaxy Brain Achievement Guide & GitHub Discussions Handbook
 
-The **Galaxy Brain** achievement is awarded on GitHub when your replies in **GitHub Discussions** (specifically Q&A-enabled categories) are marked as **Accepted Answer**.
+The **Galaxy Brain** achievement is awarded on GitHub when your replies in **GitHub Discussions** (specifically categories using the **Question and answer** format) are marked as **Accepted Answer**.
 
 ---
 
@@ -18,17 +18,18 @@ The **Galaxy Brain** achievement is awarded on GitHub when your replies in **Git
 ## 2. How Q&A Discussions Work
 
 - **Issues vs. Discussions:** GitHub Issues track actionable bugs, tasks, and feature requests. GitHub Discussions provide a forum for open-ended questions, design conversations, and community Q&A.
-- **Q&A Categories:** Only discussions in a **Q&A** category support marking a reply as an **Accepted Answer**. General or Announcement categories do not count toward Galaxy Brain.
-- **Marking an Accepted Answer:** The discussion author or a repository maintainer can click **Mark as answer** on the reply that best resolves the question. Self-answers do not count toward the achievement.
+- **Q&A Categories:** Only discussions in a category configured with the **Question and answer** discussion format support marking a reply as an **Accepted Answer**. General or Announcement categories do not count toward Galaxy Brain.
+- **Marking an Accepted Answer:** The discussion author or a repository maintainer with triage or write permissions can click **Mark as answer** on the reply that best resolves the question. Self-answers do not count toward the achievement.
 
 ---
 
 ## 3. GitVerse Calibration & Known Limits
 
-In GitVerse (`internal/catalog/catalog.go` and `cmd/gendocs/site.go`), Galaxy Brain is classified as **`counted`** (not calibrated):
+In GitVerse (`internal/catalog/catalog.go`, `internal/report/report.go`, and `cmd/gendocs/site.go`), Galaxy Brain is classified as **`counted`** (not calibrated):
 
-- **Direct Count:** GitVerse counts accepted discussion answers directly from GitHub's API.
-- **Pre-2024 Community Discussions:** Counts can run high for older, pre-2024 GitHub Community discussions where historical Q&A threads were migrated or bulk-archived.
+- **GraphQL Auth Requirement:** Accepted discussion answers are queried through GitHub's GraphQL API (`internal/counters/counters.go`). In the CLI, you must be signed in (`gh auth login` or `GH_TOKEN`) to count accepted answers; otherwise GitVerse prints `run gh auth login to count accepted answers`.
+- **GitHub Community Discussions Cutoff (`2024-02-06`):** GitHub paused achievement qualification in `github.com/orgs/community` starting February 6, 2024 to deter automated spam. Because the GraphQL API cannot filter out those answers, GitVerse's counted total includes them and can run higher than what GitHub counts toward the badge.
+- **Official Tier Floor:** GitVerse always reads your unlocked badge tier from GitHub's profile and detail pages (`official`) and preserves that verified tier floor even if live API counts differ.
 
 ---
 

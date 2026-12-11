@@ -61,9 +61,9 @@ These are the patterns actually used in the codebase:
   (`internal/webui/static/app.js`); a local `/api/stars` endpoint is the fallback.
 - **Graceful degradation.** The anonymous counter treats `403` and `429` as
   `ErrRateLimited` and tells the user to run `gh auth login`
-  (`internal/counters/counters.go`). GitVerse does not poll or cache floor
-  milestones; on `ErrRateLimited`, it either surfaces the rate-limit error or
-  falls back to the live official tier floor from GitHub's profile page.
+  (`internal/counters/counters.go`). On `ErrRateLimited`, the error is surfaced
+  in the badge's notes with no computed progress floor (`Standing` remains
+  empty), retaining only the official tier when GitHub's profile supplies one.
 
 ## 5. Backoff recipe for clients
 
@@ -73,24 +73,40 @@ delay and never hammers the API:
 
 ```bash
 api_get() { # $1 = API path
-  local path="$1" attempt
+  local path="$1" attempt headers body code remaining reset now delay
   for attempt in 1 2 3; do
-    local headers body code delay
     headers=$(mktemp)
     body=$(mktemp)
-    code=$(curl -sS -o "$body" -D "$headers" -w '%{http_code}' \
+    if ! code=$(curl -sS -o "$body" -D "$headers" -w '%{http_code}' \
       -H "Authorization: Bearer $GH_TOKEN" \
       -H "Accept: application/vnd.github+json" \
-      "https://api.github.com/$path")
+      "https://api.github.com/$path"); then
+      rm -f "$headers" "$body"; return 1
+    fi
     if [ "$code" = "200" ]; then
       cat "$body"; rm -f "$headers" "$body"; return 0
     fi
-    if [ "$code" != "403" ] && [ "$code" != "429" ]; then
-      rm -f "$headers" "$body"; return "$code"
-    fi
+    remaining=$(awk 'tolower($1)=="x-ratelimit-remaining:" {print $2}' "$headers" | tr -d '\r')
     delay=$(awk 'tolower($1)=="retry-after:" {print $2}' "$headers" | tr -d '\r')
+    if [ "$code" = "403" ] && [ "$remaining" != "0" ] && [ -z "$delay" ]; then
+      cat "$body" >&2; rm -f "$headers" "$body"; return 1
+    fi
+    if [ "$code" != "403" ] && [ "$code" != "429" ]; then
+      rm -f "$headers" "$body"; return 1
+    fi
+    if [ "$attempt" -eq 3 ]; then
+      rm -f "$headers" "$body"; return 1
+    fi
+    if [ -z "$delay" ]; then
+      reset=$(awk 'tolower($1)=="x-ratelimit-reset:" {print $2}' "$headers" | tr -d '\r')
+      now=$(date +%s)
+      if [ "$remaining" = "0" ] && [ -n "$reset" ] && [ "$reset" -gt "$now" ]; then
+        delay=$((reset - now))
+      else
+        delay=$((10 * (1 << (attempt - 1))))
+      fi
+    fi
     rm -f "$headers" "$body"
-    [ -n "$delay" ] || delay=$((attempt * 10))
     sleep "$delay"
   done
   return 1

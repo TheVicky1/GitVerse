@@ -27,6 +27,7 @@ We celebrate every developer, designer, documentarian, and tester who has helped
 * [@kartikbhai23](https://github.com/kartikbhai23) (1 contribution)
 * [@MentalOfCrow](https://github.com/MentalOfCrow) (1 contribution)
 * [@PrathamShenoy14](https://github.com/PrathamShenoy14) (1 contribution)
+* [@suirindo](https://github.com/suirindo) (1 contribution)
 <!-- contributors:end -->
 
 ### Special Acknowledgments

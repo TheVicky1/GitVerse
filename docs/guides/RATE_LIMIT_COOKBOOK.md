@@ -61,8 +61,9 @@ These are the patterns actually used in the codebase:
   (`internal/webui/static/app.js`); a local `/api/stars` endpoint is the fallback.
 - **Graceful degradation.** The anonymous counter treats `403` and `429` as
   `ErrRateLimited` and tells the user to run `gh auth login`
-  (`internal/counters/counters.go`). When polling stops, report generation falls back
-  to official cached floor milestones instead of failing the page.
+  (`internal/counters/counters.go`). GitVerse does not poll or cache floor
+  milestones; on `ErrRateLimited`, it either surfaces the rate-limit error or
+  falls back to the live official tier floor from GitHub's profile page.
 
 ## 5. Backoff recipe for clients
 
@@ -74,20 +75,21 @@ delay and never hammers the API:
 api_get() { # $1 = API path
   local path="$1" attempt
   for attempt in 1 2 3; do
-    local headers
+    local headers body code delay
     headers=$(mktemp)
-    code=$(curl -sS -o "$headers.tmp.json" -D "$headers" -w '%{http_code}' \
+    body=$(mktemp)
+    code=$(curl -sS -o "$body" -D "$headers" -w '%{http_code}' \
       -H "Authorization: Bearer $GH_TOKEN" \
       -H "Accept: application/vnd.github+json" \
       "https://api.github.com/$path")
     if [ "$code" = "200" ]; then
-      cat "$headers.tmp.json"; rm -f "$headers" "$headers.tmp.json"; return 0
+      cat "$body"; rm -f "$headers" "$body"; return 0
     fi
     if [ "$code" != "403" ] && [ "$code" != "429" ]; then
-      rm -f "$headers" "$headers.tmp.json"; return "$code"
+      rm -f "$headers" "$body"; return "$code"
     fi
     delay=$(awk 'tolower($1)=="retry-after:" {print $2}' "$headers" | tr -d '\r')
-    rm -f "$headers" "$headers.tmp.json"
+    rm -f "$headers" "$body"
     [ -n "$delay" ] || delay=$((attempt * 10))
     sleep "$delay"
   done

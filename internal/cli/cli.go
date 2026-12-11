@@ -64,6 +64,9 @@ func Run(args []string, version string) error {
 			return errors.New("--badge requires a slug")
 		}
 	}
+	if strings.HasPrefix(*badge, "-") {
+		return errors.New("--badge requires a slug")
+	}
 	if *showVersion {
 		fmt.Println("gitverse", version)
 		return nil
@@ -177,7 +180,7 @@ func Reorder(args []string) []string {
 		a := args[i]
 		if a == "--badge" || a == "-badge" {
 			flags = append(flags, a)
-			if i+1 < len(args) {
+			if i+1 < len(args) && !strings.HasPrefix(args[i+1], "-") {
 				i++
 				flags = append(flags, args[i])
 			}

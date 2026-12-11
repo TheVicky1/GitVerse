@@ -57,3 +57,13 @@ func TestOmittedBadgeDoesNotRequireSlug(t *testing.T) {
 		t.Fatalf("expected normal username validation, got %v", err)
 	}
 }
+
+func TestBadgeFollowedByAnotherFlagRequiresSlug(t *testing.T) {
+	err := Run([]string{"octocat", "--badge", "--json"}, "test")
+	if err == nil || err.Error() != "--badge requires a slug" {
+		t.Fatalf("expected missing badge slug, got %v", err)
+	}
+	if got := Reorder([]string{"octocat", "--badge", "--json"}); !reflect.DeepEqual(got, []string{"--badge", "--json", "octocat"}) {
+		t.Fatalf("unexpected reordered args: %v", got)
+	}
+}

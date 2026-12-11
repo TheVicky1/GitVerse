@@ -24,6 +24,7 @@ const usage = `Know the work behind your GitHub profile.
 
 Usage:
   gitverse [username] [flags]
+  gitverse completion <bash|zsh|fish|powershell>
 
 With no username, GitVerse checks the account signed in to GitHub CLI.
 
@@ -39,6 +40,20 @@ Docs: https://mygitverse.vercel.app/
 
 // Run executes the GitVerse terminal command.
 func Run(args []string, version string) error {
+	if len(args) > 0 && args[0] == "completion" {
+		switch len(args) {
+		case 1:
+			return errors.New("completion needs a shell: gitverse completion <bash|zsh|fish|powershell>")
+		case 2:
+			if args[1] == "--help" || args[1] == "-h" {
+				fmt.Fprint(os.Stderr, usage)
+				return nil
+			}
+			return Completion(os.Stdout, args[1])
+		default:
+			return errors.New("completion takes one shell: gitverse completion <bash|zsh|fish|powershell>")
+		}
+	}
 	fs := flag.NewFlagSet("gitverse", flag.ContinueOnError)
 	fs.Usage = func() { fmt.Fprint(os.Stderr, usage) }
 	badge := fs.String("badge", "", "")

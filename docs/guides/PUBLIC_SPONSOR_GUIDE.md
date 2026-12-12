@@ -74,7 +74,7 @@ The note reads:
 
 > sponsors someone, but no badge: only a public sponsorship earns it
 
-So a positive `Sponsoring` count with no official badge is GitVerse's way of saying "this account appears to sponsor someone, but not publicly enough to show the Public Sponsor badge." If the profile hides its achievements, GitVerse adds no such note and leaves the badge unknown.
+So a positive `Sponsoring` count with no official badge is a reason to *check* the sponsorship's visibility, not proof that the sponsorship is private: [`internal/report/report.go`](../../internal/report/report.go) adds the note based only on the count and the badge status, and does not check sponsorship visibility. If the profile hides its achievements, GitVerse adds no such note and leaves the badge unknown.
 
 ### 2.3 Why CLI users need `gh auth login` (or `GH_TOKEN`)
 
@@ -103,7 +103,7 @@ To focus on this badge only:
 gitverse <username> --badge public-sponsor
 ```
 
-Run `gh auth login` beforehand (or set `GH_TOKEN`) if you also want the GraphQL sponsorship hint described in [section 2.2](#22-graphql-sponsoring-field-supplementary-hint-only).
+The bare `gitverse <username>` text report hides this note even when an authenticated query returns a positive count, and signing in alone does not make it visible. Use `--badge public-sponsor` (above) or `gitverse <username> --all` to display it. Run `gh auth login` beforehand (or set `GH_TOKEN`) if you also want the GraphQL sponsorship hint described in [section 2.2](#22-graphql-sponsoring-field-supplementary-hint-only): authentication supplies the count, but `--badge public-sponsor` or `--all` is what displays the note.
 
 ### Web
 
@@ -114,7 +114,7 @@ Open [mygitverse.vercel.app/check/](https://mygitverse.vercel.app/check/), enter
 | Result | Meaning |
 | :--- | :--- |
 | **Earned (x1)** | GitHub lists `public-sponsor` on the profile. |
-| **Not earned, with the note** "sponsors someone, but no badge: only a public sponsorship earns it" | The GraphQL `Sponsoring` count is above 0, but no official badge is listed. The sponsorship is not publicly visible in the way this achievement requires. |
+| **Not earned, with the note** "sponsors someone, but no badge: only a public sponsorship earns it" | The GraphQL `Sponsoring` count is above 0, but no official badge is listed. GitVerse does not check sponsorship visibility from this alone, so treat it as a reason to check that visibility is public rather than proof that it is private. |
 | **Not earned, with no note** | No official badge is listed, and no positive sponsorship hint was available. Without a login, the hint cannot be produced at all. |
 | **Unknown** | The profile hides its achievements, so GitVerse claims nothing official. |
 
@@ -123,8 +123,8 @@ Open [mygitverse.vercel.app/check/](https://mygitverse.vercel.app/check/), enter
 ## 4. Troubleshooting
 
 - **I sponsor someone but have no badge.** Check that the sponsorship is **active** and its visibility is **public**. A private sponsorship does not unlock Public Sponsor, no matter the amount or duration.
-- **GitVerse shows the "sponsors someone, but no badge" note.** GitVerse can see a sponsorship count through GraphQL but cannot see the official badge on the profile. Make the sponsorship public, keep it active, then run the check again.
-- **I see no note at all on the CLI.** Without `gh auth login` or `GH_TOKEN`, GitVerse has no GraphQL facts, so it cannot add the hint. Log in and re-run; see [GitHub CLI Integration](GITHUB_CLI_INTEGRATION.md).
+- **GitVerse shows the "sponsors someone, but no badge" note.** GitVerse can see a sponsorship count through GraphQL but cannot see the official badge on the profile. That is a reason to check the sponsorship's visibility, not proof that it is private: check that it is public and active, then run the check again.
+- **I see no note at all on the CLI.** Without `gh auth login` or `GH_TOKEN`, GitVerse has no GraphQL facts, so it cannot add the hint. An authenticated GraphQL failure has the same effect, because the `Sponsoring` count comes from the shared facts query. Check your authentication and inspect the full report (without `--badge public-sponsor`) for a `could not count` warning: the focused `--badge public-sponsor` view omits the Galaxy Brain row, which can report that shared facts-query error. Log in (or fix the login) and re-run; see [GitHub CLI Integration](GITHUB_CLI_INTEGRATION.md).
 - **The badge shows as unknown.** The profile hides achievements. GitVerse does not guess an official status or a sponsorship hint for hidden profiles.
 - **I look for a "GitHub Sponsor" highlight instead.** Public sponsorship is tracked as the Public Sponsor **achievement**, not as a profile highlight. See [Profile Highlights](PROFILE_HIGHLIGHTS_GUIDE.md) for the difference.
 

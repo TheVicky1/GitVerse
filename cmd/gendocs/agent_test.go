@@ -36,7 +36,12 @@ func TestTrustPages_haveRealContentAndAreLinked(t *testing.T) {
 	sm := sitemap()
 	for _, tp := range trustPages {
 		html := string(pages["site/"+tp.Slug+"/index.html"])
-		main := html[strings.Index(html, "<main>"):strings.Index(html, "</main>")]
+		start := strings.Index(html, `<main id="main-content">`)
+		end := strings.Index(html, "</main>")
+		if start < 0 || end <= start {
+			t.Fatalf("%s: missing <main id=\"main-content\">...</main>", tp.Slug)
+		}
+		main := html[start:end]
 		if text := strings.Join(strings.Fields(tags.ReplaceAllString(main, " ")), " "); len(text) < 500 {
 			t.Errorf("%s: %d characters of text, want at least 500", tp.Slug, len(text))
 		}

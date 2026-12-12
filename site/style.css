@@ -2852,3 +2852,30 @@ body.privacy-page {
 .auth-security-note strong {
   color: var(--ink-2);
 }
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 16px;
+  z-index: 1000;
+  padding: 8px 14px;
+  background: var(--bg-elevated, #111827);
+  color: var(--text-primary, #f9fafb);
+  border: 2px solid var(--accent, #38bdf8);
+  border-radius: 6px;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform 0.15s ease;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid var(--accent, #38bdf8);
+  outline-offset: 2px;
+}
+
+#main-content {
+  scroll-margin-top: 5rem;
+}

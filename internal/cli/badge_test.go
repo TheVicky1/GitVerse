@@ -70,3 +70,30 @@ func TestBadgeFollowedByAnotherFlagRequiresSlug(t *testing.T) {
 		t.Fatalf("expected --help --badge to print help without error, got %v", err)
 	}
 }
+
+func TestRun_rejectsConflictingOutputFormats(t *testing.T) {
+	err := Run([]string{"octocat", "--json", "--markdown"}, "test")
+
+	if err == nil {
+		t.Fatal("expected conflicting output formats to fail")
+	}
+
+	if err.Error() != "--json and --markdown cannot be used together" {
+		t.Fatalf("unexpected error: %v", err)
+	}
+}
+
+func TestRun_markdownFlagDoesNotConflictWithUsername(t *testing.T) {
+	got := Reorder([]string{"octocat", "--markdown"})
+
+	want := []string{"--markdown", "octocat"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("Reorder() = %v, want %v", got, want)
+	}
+}
+
+func TestUsage_includesMarkdownFlag(t *testing.T) {
+	if !strings.Contains(usage, "--markdown") {
+		t.Fatal("usage does not document --markdown")
+	}
+}

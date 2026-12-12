@@ -32,6 +32,7 @@ Flags:
   --badge slug show one catalog badge
   --all        also list the archive, every highlight and each badge's notes
   --json       print the report as JSON
+  --markdown   print the report as a Markdown table
   --no-color   plain text output (also honours NO_COLOR)
   --version    print the version
 
@@ -59,6 +60,7 @@ func Run(args []string, version string) error {
 	badge := fs.String("badge", "", "")
 	all := fs.Bool("all", false, "")
 	asJSON := fs.Bool("json", false, "")
+	asMarkdown := fs.Bool("markdown", false, "")
 	noColor := fs.Bool("no-color", false, "")
 	showVersion := fs.Bool("version", false, "")
 	if n := len(args); n > 0 && (args[n-1] == "--badge" || args[n-1] == "-badge") && !hasHelpFlag(args) {
@@ -81,6 +83,9 @@ func Run(args []string, version string) error {
 	}
 	if strings.HasPrefix(*badge, "-") {
 		return errors.New("--badge requires a slug")
+	}
+	if *asJSON && *asMarkdown {
+		return errors.New("--json and --markdown cannot be used together")
 	}
 	if *showVersion {
 		fmt.Println("gitverse", version)
@@ -119,6 +124,9 @@ func Run(args []string, version string) error {
 	}
 	if *asJSON {
 		return render.JSON(os.Stdout, r)
+	}
+	if *asMarkdown {
+		return render.Markdown(os.Stdout, r, render.Options{All: *all || *badge != ""})
 	}
 	t := term.FromEnv()
 	color := !*noColor && os.Getenv("NO_COLOR") == "" && t.IsTerminalOutput() && t.IsColorEnabled()

@@ -49,6 +49,39 @@ func TestText_golden(t *testing.T) {
 	}
 }
 
+func TestMarkdown_containsExpectedColumns(t *testing.T) {
+	var buf bytes.Buffer
+
+	err := Markdown(&buf, demoReport(t), Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	out := buf.String()
+
+	for _, want := range []string{
+		"| Achievement | Tier | Status | Progress | Badge |",
+		"|---|---:|---|---|---|",
+		"Pull Shark",
+		"earned",
+		"https://mygitverse.vercel.app/result?u=torvalds",
+		"![",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("Markdown output does not contain %q", want)
+		}
+	}
+}
+
+func TestEscapeMarkdownCell(t *testing.T) {
+	got := escapeMarkdownCell("badge | name\nnext line")
+	want := "badge \\| name next line"
+
+	if got != want {
+		t.Errorf("escapeMarkdownCell() = %q, want %q", got, want)
+	}
+}
+
 func TestText_noColorHasNoEscapes_colorHas(t *testing.T) {
 	var plain, color bytes.Buffer
 	Text(&plain, demoReport(t), Options{})
@@ -328,5 +361,67 @@ func TestSelectedBadgeDetails(t *testing.T) {
 	r.Achievements[0].Unlocked, r.Achievements[0].Official = "", nil
 	if got := text(t, r, Options{All: true, BadgeDetails: true}); strings.Contains(got, "Unlocked:") || strings.Contains(got, "Milestone history:") {
 		t.Fatalf("no official details should be invented:\n%s", got)
+	}
+}
+
+func TestMarkdown_emptyReport(t *testing.T) {
+	r := demoReport(t)
+	r.Achievements = nil
+
+	var buf bytes.Buffer
+	if err := Markdown(&buf, r, Options{}); err != nil {
+		t.Fatal(err)
+	}
+
+	out := buf.String()
+	if !strings.Contains(out, "| Achievement | Tier | Status | Progress | Badge |") {
+		t.Fatal("Markdown header missing")
+	}
+
+	if strings.Contains(out, "Pull Shark") {
+		t.Fatal("empty report unexpectedly contains achievements")
+	}
+}
+
+func TestMarkdown_respectsAllAndWarnings(t *testing.T) {
+	r := &report.Report{
+		User: "octocat",
+		Achievements: []report.Row{
+			{
+				Slug: "pull-shark", Name: "Pull [Shark]", Kind: catalog.Earnable,
+				Status: report.Earned, Tier: 2, Tiers: []int{2, 16, 128, 1024},
+				Notes: []string{"could not count: rate limited", "ordinary note"},
+			},
+			{
+				Slug: "arctic-code-vault-contributor", Name: "Arctic Code Vault Contributor", Kind: catalog.Retired,
+				Status: report.NotEarned, Tiers: []int{1},
+			},
+		},
+	}
+
+	var buf bytes.Buffer
+	if err := Markdown(&buf, r, Options{}); err != nil {
+		t.Fatal(err)
+	}
+	out := buf.String()
+	if strings.Contains(out, "Arctic Code Vault Contributor") {
+		t.Fatal("default markdown output should omit archive badges when All=false")
+	}
+	if !strings.Contains(out, "could not count: rate limited") {
+		t.Fatal("default markdown output should include warning notes")
+	}
+	if strings.Contains(out, "ordinary note") {
+		t.Fatal("default markdown output should omit non-warning notes when All=false")
+	}
+	if !strings.Contains(out, `![Pull \[Shark\]]`) {
+		t.Fatalf("markdown alt text did not escape brackets:\n%s", out)
+	}
+
+	buf.Reset()
+	if err := Markdown(&buf, r, Options{All: true}); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(buf.String(), "Arctic Code Vault Contributor") {
+		t.Fatal("markdown output with All=true should include archive badges")
 	}
 }

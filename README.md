@@ -118,6 +118,9 @@ gitverse --json <username>
 
 # 6. Filter to a single achievement badge
 gitverse <username> --badge pull-shark
+
+# 7. Export as a Markdown table
+gitverse <username> --markdown
 ```
 
 ---

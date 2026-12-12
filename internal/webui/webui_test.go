@@ -33,6 +33,25 @@ func TestRender_usesTheVercelDomainAndRootPaths(t *testing.T) {
 	}
 }
 
+func TestRender_twitterTags(t *testing.T) {
+	b, err := Render(Page{Path: "404.html", URL: SiteURL + "404.html", Title: "T", Description: "D",
+		Heading: "H", Content: "404.html", NoIndex: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	html := string(b)
+	for _, want := range []string{
+		`<meta name="twitter:title" content="T">`,
+		`<meta name="twitter:description" content="D">`,
+		`<meta name="twitter:image" content="` + SiteURL + `social.png">`,
+		`<meta name="twitter:image:alt" content="GitVerse - GitHub Achievement Intelligence">`,
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("missing %s", want)
+		}
+	}
+}
+
 func TestRender_noInlineScripts(t *testing.T) {
 	// The CSP forbids inline scripts; only JSON-LD data blocks are allowed inline.
 	b, _ := Render(Page{Path: "404.html", URL: SiteURL, Title: "T", Description: "D", Heading: "H", Content: "404.html"})

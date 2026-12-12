@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net/url"
 	"strings"
 	"unicode/utf8"
 
@@ -34,6 +35,56 @@ func JSON(w io.Writer, r *report.Report) error {
 	enc := json.NewEncoder(w)
 	enc.SetIndent("", "  ")
 	return enc.Encode(r)
+}
+
+// Markdown writes the report as a Markdown table.
+func Markdown(w io.Writer, r *report.Report, _ Options) error {
+	if _, err := fmt.Fprintln(w, "| Achievement | Tier | Status | Progress | Badge |"); err != nil {
+		return err
+	}
+
+	if _, err := fmt.Fprintln(w, "|---|---:|---|---|---|"); err != nil {
+		return err
+	}
+
+	for _, row := range r.Achievements {
+		tier := "—"
+		if row.Status == report.Earned {
+			tier = fmt.Sprintf("x%d", row.Tier)
+		}
+
+		status := string(row.Status)
+		progress := wording.Line(row)
+
+		badgeURL := catalog.Image(row.Slug, row.Tier)
+		badge := "—"
+		if badgeURL != "" {
+			reportURL := "https://mygitverse.vercel.app/result?u=" + url.QueryEscape(r.User)
+			badge = fmt.Sprintf("[![%s](%s)](%s)", escapeMarkdownCell(row.Name), badgeURL, reportURL)
+		}
+
+		if _, err := fmt.Fprintf(w, "| %s | %s | %s | %s | %s |\n",
+			escapeMarkdownCell(row.Name),
+			tier,
+			escapeMarkdownCell(status),
+			escapeMarkdownCell(progress),
+			badge,
+		); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+func escapeMarkdownCell(s string) string {
+	replacer := strings.NewReplacer(
+		"\\", "\\\\",
+		"|", "\\|",
+		"\n", " ",
+		"\r", " ",
+	)
+	return replacer.Replace(s)
 }
 
 type style struct{ on bool }

@@ -12,7 +12,7 @@ GitVerse parses GitHub's public profile and achievement detail HTML in `internal
 Because `github.com` can change its achievement markup or CSS classes at any time, offline tests alone cannot catch live schema drift.
 
 - `.github/workflows/canary.yml` runs on a weekly Monday schedule (and can be triggered manually via `workflow_dispatch`).
-- If the canary fails, the workflow automatically opens (or updates) a `canary` issue so maintainers are alerted immediately.
+- If the canary fails, the workflow automatically opens a `canary` issue (if one is not already open) so maintainers are alerted immediately.
 
 ---
 

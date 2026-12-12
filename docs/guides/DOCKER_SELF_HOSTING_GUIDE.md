@@ -26,7 +26,9 @@ section 6.
 
 - Docker Engine 20.10+ or Docker Desktop.
 - Docker Compose v2 (the `docker compose` command).
-- Go 1.24+ only if you want to run the web application locally.
+- Go 1.27+ only if you want to run the web application locally: that is the version
+  `go.mod` requires, and CI installs it from `go.mod`. Older Go releases can
+  auto-download the matching toolchain when `GOTOOLCHAIN=auto` (the default).
 - A GitHub OAuth App and a GitHub token if you want to exercise the web sign-in and
   `/result` endpoints.
 

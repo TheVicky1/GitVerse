@@ -221,6 +221,7 @@ func TestSitePages_exploreHasItemList(t *testing.T) {
 	blocks := regexp.MustCompile(`(?s)<script type="application/ld\+json">(.*?)</script>`).FindAllStringSubmatch(page, -1)
 
 	var list map[string]interface{}
+	nLists := 0
 	for _, block := range blocks {
 		var schema map[string]interface{}
 		if err := json.Unmarshal([]byte(block[1]), &schema); err != nil {
@@ -228,12 +229,17 @@ func TestSitePages_exploreHasItemList(t *testing.T) {
 		}
 		if schema["@type"] == "ItemList" {
 			list = schema
+			nLists++
 		}
 	}
-	if list == nil {
-		t.Fatal("Explore page has no ItemList JSON-LD")
+	if nLists != 1 {
+		t.Fatalf("Explore page has %d ItemList JSON-LD blocks, want exactly 1", nLists)
 	}
-	if got := int(list["numberOfItems"].(float64)); got != len(catalog.Achievements) {
+	numberOfItems, ok := list["numberOfItems"].(float64)
+	if !ok {
+		t.Fatalf("numberOfItems is %T, want a number", list["numberOfItems"])
+	}
+	if got := int(numberOfItems); got != len(catalog.Achievements) {
 		t.Errorf("numberOfItems = %d, want %d", got, len(catalog.Achievements))
 	}
 	items, ok := list["itemListElement"].([]interface{})
@@ -241,9 +247,16 @@ func TestSitePages_exploreHasItemList(t *testing.T) {
 		t.Fatalf("itemListElement has %d entries, want %d", len(items), len(catalog.Achievements))
 	}
 	for i, raw := range items {
-		item := raw.(map[string]interface{})
+		item, ok := raw.(map[string]interface{})
+		if !ok {
+			t.Fatalf("item %d is %T, want an object", i, raw)
+		}
+		position, ok := item["position"].(float64)
+		if !ok {
+			t.Fatalf("item %d position is %T, want a number", i, item["position"])
+		}
 		a := catalog.Achievements[i]
-		if item["@type"] != "ListItem" || int(item["position"].(float64)) != i+1 {
+		if item["@type"] != "ListItem" || int(position) != i+1 {
 			t.Errorf("item %d is not the ListItem at position %d", i, i+1)
 		}
 		if item["name"] != a.Name {

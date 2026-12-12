@@ -125,6 +125,30 @@ func collectionPageLD(url string) template.JS {
 	})
 }
 
+// achievementsItemListLD describes the Explore page as a structured catalog of
+// every achievement, so search engines can read it as a list rather than prose.
+func achievementsItemListLD(url string) template.JS {
+	items := make([]map[string]interface{}, len(catalog.Achievements))
+	for i, a := range catalog.Achievements {
+		items[i] = map[string]interface{}{
+			"@type": "ListItem", "position": i + 1,
+			"name":        a.Name,
+			"url":         webui.SiteURL + "achievements/" + a.Slug + "/",
+			"description": a.HowToEarn,
+		}
+	}
+	return ld(map[string]interface{}{
+		"@context":        "https://schema.org",
+		"@type":           "ItemList",
+		"name":            "GitHub Achievements",
+		"description":     "Complete list of GitHub profile achievements, with what each badge is for.",
+		"url":             url,
+		"numberOfItems":   len(items),
+		"itemListOrder":   "https://schema.org/ItemListOrderAscending",
+		"itemListElement": items,
+	})
+}
+
 func techArticleLD(title, description, url string) template.JS {
 	return ld(map[string]interface{}{
 		"@context":    "https://schema.org",
@@ -289,6 +313,7 @@ func sitePages() (map[string][]byte, error) {
 			Crumbs:      nil,
 			JSONLD: []template.JS{
 				collectionPageLD(all.URL),
+				achievementsItemListLD(all.URL),
 				breadcrumbLD([]webui.Crumb{home, {Name: "Explore Achievements", URL: all.URL}}),
 			},
 			Data: map[string]interface{}{"Groups": listGroups(views), "Highlights": catalog.Highlights, "Verified": catalog.LastVerified,

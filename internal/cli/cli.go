@@ -126,7 +126,7 @@ func Run(args []string, version string) error {
 		return render.JSON(os.Stdout, r)
 	}
 	if *asMarkdown {
-		return render.Markdown(os.Stdout, r, render.Options{})
+		return render.Markdown(os.Stdout, r, render.Options{All: *all || *badge != ""})
 	}
 	t := term.FromEnv()
 	color := !*noColor && os.Getenv("NO_COLOR") == "" && t.IsTerminalOutput() && t.IsColorEnabled()

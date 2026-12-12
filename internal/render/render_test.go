@@ -382,3 +382,46 @@ func TestMarkdown_emptyReport(t *testing.T) {
 		t.Fatal("empty report unexpectedly contains achievements")
 	}
 }
+
+func TestMarkdown_respectsAllAndWarnings(t *testing.T) {
+	r := &report.Report{
+		User: "octocat",
+		Achievements: []report.Row{
+			{
+				Slug: "pull-shark", Name: "Pull [Shark]", Kind: catalog.Earnable,
+				Status: report.Earned, Tier: 2, Tiers: []int{2, 16, 128, 1024},
+				Notes: []string{"could not count: rate limited", "ordinary note"},
+			},
+			{
+				Slug: "arctic-code-vault-contributor", Name: "Arctic Code Vault Contributor", Kind: catalog.Retired,
+				Status: report.NotEarned, Tiers: []int{1},
+			},
+		},
+	}
+
+	var buf bytes.Buffer
+	if err := Markdown(&buf, r, Options{}); err != nil {
+		t.Fatal(err)
+	}
+	out := buf.String()
+	if strings.Contains(out, "Arctic Code Vault Contributor") {
+		t.Fatal("default markdown output should omit archive badges when All=false")
+	}
+	if !strings.Contains(out, "could not count: rate limited") {
+		t.Fatal("default markdown output should include warning notes")
+	}
+	if strings.Contains(out, "ordinary note") {
+		t.Fatal("default markdown output should omit non-warning notes when All=false")
+	}
+	if !strings.Contains(out, `![Pull \[Shark\]]`) {
+		t.Fatalf("markdown alt text did not escape brackets:\n%s", out)
+	}
+
+	buf.Reset()
+	if err := Markdown(&buf, r, Options{All: true}); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(buf.String(), "Arctic Code Vault Contributor") {
+		t.Fatal("markdown output with All=true should include archive badges")
+	}
+}

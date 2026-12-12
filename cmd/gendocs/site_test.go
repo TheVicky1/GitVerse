@@ -10,6 +10,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/TheVicky1/GitVerse/internal/catalog"
+	"github.com/TheVicky1/GitVerse/internal/webui"
 )
 
 // Every badge shows real art: the two GitHub deleted come from the pinned community copy,
@@ -259,6 +260,70 @@ func TestSitePages_listLabelsTheTierColumns(t *testing.T) {
 	}
 	if strings.Contains(list, "Tiers: ") {
 		t.Error("an unlabelled tier line is back")
+	}
+}
+
+func TestSitePages_exploreAchievementItemList(t *testing.T) {
+	pages, err := sitePages()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := string(pages["site/achievements/index.html"])
+	type listItemSchema struct {
+		Type     string `json:"@type"`
+		Count    int    `json:"numberOfItems"`
+		Elements []struct {
+			Type     string `json:"@type"`
+			Position int    `json:"position"`
+			Item     struct {
+				Name        string
+				URL         string
+				Description string
+			}
+		} `json:"itemListElement"`
+	}
+	script := regexp.MustCompile(`(?s)<script type="application/ld\+json">(.*?)</script>`)
+	var itemList listItemSchema
+	found := false
+	for _, match := range script.FindAllStringSubmatch(page, -1) {
+		var schema struct {
+			Type       string         `json:"@type"`
+			MainEntity listItemSchema `json:"mainEntity"`
+		}
+		if err := json.Unmarshal([]byte(match[1]), &schema); err != nil {
+			t.Fatal(err)
+		}
+		if schema.Type == "CollectionPage" && schema.MainEntity.Type == "ItemList" {
+			itemList = schema.MainEntity
+			found = true
+			break
+		}
+	}
+	if !found {
+		t.Fatal("Explore page has no ItemList JSON-LD")
+	}
+	if itemList.Count != len(catalog.Achievements) || len(itemList.Elements) != itemList.Count {
+		t.Fatalf("catalog has %d badges; ItemList reports %d with %d elements", len(catalog.Achievements), itemList.Count, len(itemList.Elements))
+	}
+	byURL := make(map[string]catalog.Achievement)
+	for _, badge := range catalog.Achievements {
+		byURL[webui.SiteURL+"achievements/"+badge.Slug+"/"] = badge
+	}
+	previousLink := -1
+	for i, element := range itemList.Elements {
+		badge, ok := byURL[element.Item.URL]
+		if !ok || element.Item.Name != badge.Name || element.Item.Description != badge.HowToEarn {
+			t.Errorf("element %d has an unknown, duplicate or mismatched badge: %+v", i+1, element.Item)
+		}
+		delete(byURL, element.Item.URL)
+		if element.Type != "ListItem" || element.Position != i+1 {
+			t.Errorf("element %d has type %q and position %d", i+1, element.Type, element.Position)
+		}
+		link := strings.Index(page, `href="`+badge.Slug+`/"`)
+		if link <= previousLink {
+			t.Errorf("element %d (%q) doesn't follow the visible card order", i+1, badge.Slug)
+		}
+		previousLink = link
 	}
 }
 

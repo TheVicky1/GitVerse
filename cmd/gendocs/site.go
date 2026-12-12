@@ -110,19 +110,45 @@ func organizationLD() template.JS {
 	})
 }
 
-func collectionPageLD(url string) template.JS {
+func collectionPageLD(url string, groups []badgeGroup) template.JS {
 	return ld(map[string]interface{}{
 		"@context":    "https://schema.org",
 		"@type":       "CollectionPage",
 		"name":        "GitHub Achievements Directory",
 		"description": "Complete directory of GitHub profile achievements, tier requirements, and badge criteria.",
 		"url":         url,
+		"mainEntity":  achievementListLD(groups),
 		"isPartOf": map[string]interface{}{
 			"@type": "WebSite",
 			"name":  "GitVerse",
 			"url":   webui.SiteURL,
 		},
 	})
+}
+
+// achievementListLD describes the same badge groups shown on Explore.
+func achievementListLD(groups []badgeGroup) map[string]interface{} {
+	items := make([]map[string]interface{}, 0, len(catalog.Achievements))
+	for _, group := range groups {
+		for _, badge := range group.Badges {
+			items = append(items, map[string]interface{}{
+				"@type":    "ListItem",
+				"position": len(items) + 1,
+				"item": map[string]interface{}{
+					"@type":       "Thing",
+					"name":        badge.Name,
+					"url":         webui.SiteURL + "achievements/" + badge.Slug + "/",
+					"description": badge.HowToEarn,
+				},
+			})
+		}
+	}
+	return map[string]interface{}{
+		"@type":           "ItemList",
+		"name":            "GitHub Achievements",
+		"numberOfItems":   len(items),
+		"itemListElement": items,
+	}
 }
 
 func techArticleLD(title, description, url string) template.JS {
@@ -249,6 +275,7 @@ func sitePages() (map[string][]byte, error) {
 	for _, a := range catalog.Achievements {
 		views = append(views, view(a))
 	}
+	groups := listGroups(views)
 	var earnable []badgeView
 	for _, v := range views {
 		if v.Kind == catalog.Earnable {
@@ -288,10 +315,10 @@ func sitePages() (map[string][]byte, error) {
 			Content:     "list.html",
 			Crumbs:      nil,
 			JSONLD: []template.JS{
-				collectionPageLD(all.URL),
+				collectionPageLD(all.URL, groups),
 				breadcrumbLD([]webui.Crumb{home, {Name: "Explore Achievements", URL: all.URL}}),
 			},
-			Data: map[string]interface{}{"Groups": listGroups(views), "Highlights": catalog.Highlights, "Verified": catalog.LastVerified,
+			Data: map[string]interface{}{"Groups": groups, "Highlights": catalog.Highlights, "Verified": catalog.LastVerified,
 				"Summary": kindSummary(), "Install": webui.Install},
 		},
 		{

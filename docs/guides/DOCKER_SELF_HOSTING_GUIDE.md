@@ -17,8 +17,8 @@ verifying the running services.
 The container image runs the GitVerse **CLI**. The website is the static `site/`
 directory plus the Go functions under `api/`, deployed to Vercel. For local web
 development the repository provides `cmd/devserver`. The shipped container does not
-serve the website, so `/` and `/result` are verified against the local web server in
-section 6.
+serve the website, so container web verification is out of scope. The only web check
+is against the local development server in section 6.
 
 ---
 
@@ -86,11 +86,11 @@ the CLI usage and exits. That is expected; `docker compose up` is not a long-run
 web server with the current compose file. Compose v2 may warn that the `version` key in
 `docker-compose.yml` is obsolete; the file still works.
 
-Run one-off CLI commands through the same service:
+Run one-off CLI commands through the same service (pass `GH_TOKEN` to respect rate limits):
 
 ```bash
-docker compose run --rm gitverse torvalds
-docker compose run --rm gitverse torvalds --markdown
+docker compose run --rm -e GH_TOKEN gitverse torvalds
+docker compose run --rm -e GH_TOKEN gitverse torvalds --markdown
 ```
 
 `PORT=8080` and the `8080:8080` mapping are declared for a web listener. The CLI never
@@ -125,6 +125,7 @@ handlers (`api/*` on Vercel, or `cmd/devserver` locally), not by the CLI contain
 Create a local file (never commit it):
 
 ```bash
+umask 077
 cat > .env.local <<EOF
 GITHUB_CLIENT_ID=your_client_id
 GITHUB_CLIENT_SECRET=your_client_secret
@@ -132,6 +133,12 @@ GH_BOT_TOKEN=ghp_your_bot_token
 STATE_SECRET=$(openssl rand -base64 32)
 BASE_URL=http://localhost:8787
 EOF
+```
+
+Restrict the file's permissions if it already exists:
+
+```bash
+chmod 600 .env.local
 ```
 
 `.gitignore` already excludes `.env.local` and `.env*.local`. Do not bake secrets into

@@ -10,6 +10,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/TheVicky1/GitVerse/internal/catalog"
+	"github.com/TheVicky1/GitVerse/internal/webui"
 )
 
 // Every badge shows real art: the two GitHub deleted come from the pinned community copy,
@@ -206,6 +207,54 @@ func TestSitePages_listGroupsBadgesByKind(t *testing.T) {
 	}
 	if !strings.Contains(list, `<ul class="medal-grid">`) || strings.Contains(list, `<table class="badges">`) {
 		t.Error("the list is a medal grid now, not a table")
+	}
+}
+
+// The Explore page publishes the whole catalog as JSON-LD ItemList, one entry per
+// achievement, each naming the badge, its page and what it is for.
+func TestSitePages_exploreHasItemList(t *testing.T) {
+	pages, err := sitePages()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := string(pages["site/achievements/index.html"])
+	blocks := regexp.MustCompile(`(?s)<script type="application/ld\+json">(.*?)</script>`).FindAllStringSubmatch(page, -1)
+
+	var list map[string]interface{}
+	for _, block := range blocks {
+		var schema map[string]interface{}
+		if err := json.Unmarshal([]byte(block[1]), &schema); err != nil {
+			t.Fatalf("invalid JSON-LD: %v", err)
+		}
+		if schema["@type"] == "ItemList" {
+			list = schema
+		}
+	}
+	if list == nil {
+		t.Fatal("Explore page has no ItemList JSON-LD")
+	}
+	if got := int(list["numberOfItems"].(float64)); got != len(catalog.Achievements) {
+		t.Errorf("numberOfItems = %d, want %d", got, len(catalog.Achievements))
+	}
+	items, ok := list["itemListElement"].([]interface{})
+	if !ok || len(items) != len(catalog.Achievements) {
+		t.Fatalf("itemListElement has %d entries, want %d", len(items), len(catalog.Achievements))
+	}
+	for i, raw := range items {
+		item := raw.(map[string]interface{})
+		a := catalog.Achievements[i]
+		if item["@type"] != "ListItem" || int(item["position"].(float64)) != i+1 {
+			t.Errorf("item %d is not the ListItem at position %d", i, i+1)
+		}
+		if item["name"] != a.Name {
+			t.Errorf("item %d name = %v, want %s", i, item["name"], a.Name)
+		}
+		if want := webui.SiteURL + "achievements/" + a.Slug + "/"; item["url"] != want {
+			t.Errorf("item %d url = %v, want %s", i, item["url"], want)
+		}
+		if item["description"] != a.HowToEarn {
+			t.Errorf("item %d description = %v, want %s", i, item["description"], a.HowToEarn)
+		}
 	}
 }
 

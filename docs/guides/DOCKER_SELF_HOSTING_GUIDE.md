@@ -98,12 +98,13 @@ binds a port, so nothing answers on <http://localhost:8080> while the command is
 `--help`.
 
 To make `docker compose up` run something else, override the command in a
-`docker-compose.override.yml`:
+`docker-compose.override.yml`. The image already sets `/bin/gitverse` as its
+entrypoint, so pass only the arguments:
 
 ```yaml
 services:
   gitverse:
-    command: ["/bin/gitverse", "torvalds"]
+    command: ["torvalds"]
 ```
 
 ---
@@ -137,14 +138,9 @@ EOF
 the image with `docker build --build-arg`; they would persist in the image layers. Pass
 them at runtime instead.
 
-To inject the file into a compose service at runtime:
-
-```yaml
-services:
-  gitverse:
-    env_file:
-      - .env.local
-```
+These variables are for the web application, not the `gitverse` CLI container, so
+do not inject `.env.local` into the compose service. `cmd/devserver` loads it
+directly when you run the web app locally (see section 6).
 
 The OAuth App callback URL must be `${BASE_URL}/auth/callback`, for example
 `http://localhost:8787/auth/callback`.

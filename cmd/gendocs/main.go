@@ -326,7 +326,12 @@ func webManifest() ([]byte, error) {
 		"icons": []map[string]string{
 			{
 				"src":   "/gitverse-favicon.png",
-				"sizes": "192x192",
+				"sizes": "1254x1254",
+				"type":  "image/png",
+			},
+			{
+				"src":   "/gitverse-favicon-512.png",
+				"sizes": "512x512",
 				"type":  "image/png",
 			},
 		},

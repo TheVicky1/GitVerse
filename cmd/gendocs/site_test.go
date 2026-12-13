@@ -1,9 +1,11 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"html"
+	"image/png"
 	"regexp"
 	"strings"
 	"testing"
@@ -373,6 +375,27 @@ func TestVerificationFiles_matchWhatGoogleIssued(t *testing.T) {
 	}
 }
 
+func TestGenerate_includes512pxManifestIcon(t *testing.T) {
+	files, err := sitePages()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	icon, ok := files["site/gitverse-favicon-512.png"]
+	if !ok {
+		t.Fatal("generated site is missing the 512px manifest icon")
+	}
+
+	img, err := png.Decode(bytes.NewReader(icon))
+	if err != nil {
+		t.Fatalf("invalid manifest icon PNG: %v", err)
+	}
+
+	if got := img.Bounds().Size(); got.X != 512 || got.Y != 512 {
+		t.Fatalf("manifest icon dimensions = %dx%d, want 512x512", got.X, got.Y)
+	}
+}
+
 func TestGenerate_webManifest(t *testing.T) {
 	data, err := webManifest()
 	if err != nil {
@@ -406,14 +429,25 @@ func TestGenerate_webManifest(t *testing.T) {
 		t.Errorf("unexpected manifest metadata: %+v", manifest)
 	}
 
-	if len(manifest.Icons) != 1 {
-		t.Fatalf("got %d icons, want 1", len(manifest.Icons))
+	if len(manifest.Icons) != 2 {
+		t.Fatalf("got %d icons, want 2", len(manifest.Icons))
 	}
 
-	icon := manifest.Icons[0]
-	if icon.Src != "/gitverse-favicon.png" ||
-		icon.Sizes != "192x192" ||
-		icon.Type != "image/png" {
-		t.Errorf("unexpected manifest icon: %+v", icon)
+	wantIcons := []struct {
+		src   string
+		sizes string
+		typ   string
+	}{
+		{"/gitverse-favicon.png", "1254x1254", "image/png"},
+		{"/gitverse-favicon-512.png", "512x512", "image/png"},
+	}
+
+	for i, want := range wantIcons {
+		icon := manifest.Icons[i]
+		if icon.Src != want.src ||
+			icon.Sizes != want.sizes ||
+			icon.Type != want.typ {
+			t.Errorf("icon[%d] = %+v, want %+v", i, icon, want)
+		}
 	}
 }

@@ -1,0 +1,15 @@
+{
+  "background_color": "#0a0a0b",
+  "display": "standalone",
+  "icons": [
+    {
+      "sizes": "192x192",
+      "src": "/gitverse-favicon.png",
+      "type": "image/png"
+    }
+  ],
+  "name": "GitVerse",
+  "short_name": "GitVerse",
+  "start_url": "/",
+  "theme_color": "#0a0a0b"
+}

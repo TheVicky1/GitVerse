@@ -23,6 +23,9 @@ func TestRender_usesTheVercelDomainAndRootPaths(t *testing.T) {
 		`<button type="button" class="menu-btn" data-menu aria-expanded="false" aria-controls="site-nav">Menu</button>`,
 		`<a href="/check/">Track</a>`,
 		`gitverse-favicon.png`,
+		`<meta name="theme-color" content="#0a0a0b">`,
+		`<link rel="apple-touch-icon" href="/gitverse-favicon.png">`,
+		`<link rel="manifest" href="/site.webmanifest">`,
 	} {
 		if !strings.Contains(html, want) {
 			t.Errorf("missing %s", want)

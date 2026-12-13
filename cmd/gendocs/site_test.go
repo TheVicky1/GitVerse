@@ -372,3 +372,48 @@ func TestVerificationFiles_matchWhatGoogleIssued(t *testing.T) {
 		t.Fatalf("verification file = %q", got)
 	}
 }
+
+func TestGenerate_webManifest(t *testing.T) {
+	data, err := webManifest()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var manifest struct {
+		Name            string `json:"name"`
+		ShortName       string `json:"short_name"`
+		StartURL        string `json:"start_url"`
+		Display         string `json:"display"`
+		BackgroundColor string `json:"background_color"`
+		ThemeColor      string `json:"theme_color"`
+		Icons           []struct {
+			Src   string `json:"src"`
+			Sizes string `json:"sizes"`
+			Type  string `json:"type"`
+		} `json:"icons"`
+	}
+
+	if err := json.Unmarshal(data, &manifest); err != nil {
+		t.Fatalf("invalid web manifest JSON: %v", err)
+	}
+
+	if manifest.Name != "GitVerse" ||
+		manifest.ShortName != "GitVerse" ||
+		manifest.StartURL != "/" ||
+		manifest.Display != "standalone" ||
+		manifest.BackgroundColor != "#0a0a0b" ||
+		manifest.ThemeColor != "#0a0a0b" {
+		t.Errorf("unexpected manifest metadata: %+v", manifest)
+	}
+
+	if len(manifest.Icons) != 1 {
+		t.Fatalf("got %d icons, want 1", len(manifest.Icons))
+	}
+
+	icon := manifest.Icons[0]
+	if icon.Src != "/gitverse-favicon.png" ||
+		icon.Sizes != "192x192" ||
+		icon.Type != "image/png" {
+		t.Errorf("unexpected manifest icon: %+v", icon)
+	}
+}

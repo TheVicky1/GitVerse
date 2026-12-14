@@ -184,3 +184,47 @@ func TestStyle_shelfCaptionsUseTheirOwnMutedToken(t *testing.T) {
 		}
 	}
 }
+
+func TestRender_customOpenGraphImage(t *testing.T) {
+	b, err := Render(Page{
+		Path: "404.html", URL: SiteURL + "404.html",
+		Title: "T", Description: "D", Heading: "H",
+		Content:  "404.html",
+		Image:    "https://example.com/badge.png",
+		ImageAlt: "Pull Shark GitHub achievement badge",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	html := string(b)
+	for _, want := range []string{
+		`<meta property="og:image" content="https://example.com/badge.png">`,
+		`<meta property="og:image:alt" content="Pull Shark GitHub achievement badge">`,
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("missing %s", want)
+		}
+	}
+}
+
+func TestRender_defaultOpenGraphImage(t *testing.T) {
+	b, err := Render(Page{
+		Path: "404.html", URL: SiteURL + "404.html",
+		Title: "T", Description: "D", Heading: "H",
+		Content: "404.html",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	html := string(b)
+	for _, want := range []string{
+		`<meta property="og:image" content="` + SiteURL + `social.png">`,
+		`<meta property="og:image:alt" content="GitVerse - GitHub Achievement Intelligence">`,
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("missing %s", want)
+		}
+	}
+}

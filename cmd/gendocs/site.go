@@ -368,6 +368,8 @@ func sitePages() (map[string][]byte, error) {
 		}
 		p := webui.Page{
 			Path: "achievements/" + v.Slug + "/index.html", URL: url,
+			Image:       catalog.Image(v.Slug, len(v.Tiers)),
+			ImageAlt:    fmt.Sprintf("%s GitHub achievement badge", v.Name),
 			Title:       badgeTitle(v.Name),
 			Description: desc,
 			Heading:     v.Name,

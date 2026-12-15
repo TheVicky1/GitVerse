@@ -23,8 +23,10 @@
   <meta property="og:description" content="{{.P.Description}}">
   <meta property="og:url" content="{{.P.URL}}">
   <meta property="og:image" content="{{if .P.Image}}{{.P.Image}}{{else}}{{.SiteURL}}social.png{{end}}">
+  {{if not .P.Image}}
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
+  {{end}}
   <meta property="og:image:alt" content="{{if .P.ImageAlt}}{{.P.ImageAlt}}{{else}}GitVerse - GitHub Achievement Intelligence{{end}}">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="{{.Base}}gitverse-favicon.png">

@@ -399,7 +399,7 @@ GitVerse is crafted and maintained with care by **[Vicky Patel](https://github.c
   <h2>License</h2>
 </div>
 
-GitVerse is open-source software distributed under the permissive [MIT License](LICENSE).
+GitVerse is open-source software distributed under the permissive [MIT License](LICENSE). See [NOTICE.md](NOTICE.md) for upstream copyright and third-party attribution details.
 
 ---
 

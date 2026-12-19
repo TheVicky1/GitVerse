@@ -23,6 +23,8 @@ func run(args []string) error { return cli.Run(args, buildVersion()) }
 
 func starOnce(w io.Writer, color bool, marker string) { cli.StarOnce(w, color, marker) }
 
+func starMarker() string { return cli.StarMarker() }
+
 func reorder(args []string) []string { return cli.Reorder(args) }
 
 func buildVersion() string {

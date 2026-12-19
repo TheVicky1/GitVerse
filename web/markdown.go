@@ -54,9 +54,7 @@ func Markdown(w http.ResponseWriter, r *http.Request) {
 	}
 	w.WriteHeader(status)
 	if r.Method == http.MethodGet {
-		if _, err := w.Write(body); err != nil {
-			return
-		}
+		w.Write(body)
 	}
 }
 

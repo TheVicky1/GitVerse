@@ -217,16 +217,33 @@ func TestParseDetail_ordinalIsTheLastOneInTheRow(t *testing.T) {
 func TestIsLogin(t *testing.T) {
 	// Regression: "torvalds?x" became /torvalds?x?tab=achievements and printed a wrong
 	// report for torvalds under another name.
-	valid := []string{"torvalds", "TheVicky1", "a", "Schweinepriester", "dependabot-preview", "a-b-c", "x1234567890123456789012345678901234567"}
-	invalid := []string{"", "torvalds?x", "../etc", "a b", "-lead", "trail-", "dou--ble", "a/b", "x12345678901234567890123456789012345678901"}
-	for _, s := range valid {
-		if !IsLogin(s) {
-			t.Errorf("IsLogin(%q) = false", s)
-		}
+	tests := []struct {
+		login string
+		want  bool
+	}{
+		{"a", true},
+		{"7", true},
+		{"torvalds", true},
+		{"TheVicky1", true},
+		{"Schweinepriester", true},
+		{"dependabot-preview", true},
+		{"a-b-c", true},
+		{"a1-B2", true},
+		{strings.Repeat("a", 39), true},
+		{strings.Repeat("a", 40), false},
+		{"", false},
+		{"-lead", false},
+		{"trail-", false},
+		{"dou--ble", false},
+		{"a/b", false},
+		{"torvalds?x", false},
+		{"../etc", false},
+		{"a b", false},
+		{"a_b", false},
 	}
-	for _, s := range invalid {
-		if IsLogin(s) {
-			t.Errorf("IsLogin(%q) = true", s)
+	for _, tt := range tests {
+		if got := IsLogin(tt.login); got != tt.want {
+			t.Errorf("IsLogin(%q) = %t, want %t", tt.login, got, tt.want)
 		}
 	}
 }

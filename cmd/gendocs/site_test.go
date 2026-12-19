@@ -1,15 +1,18 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"html"
+	"image/png"
 	"regexp"
 	"strings"
 	"testing"
 	"unicode/utf8"
 
 	"github.com/TheVicky1/GitVerse/internal/catalog"
+	"github.com/TheVicky1/GitVerse/internal/webui"
 )
 
 // Every badge shows real art: the two GitHub deleted come from the pinned community copy,
@@ -262,6 +265,70 @@ func TestSitePages_listLabelsTheTierColumns(t *testing.T) {
 	}
 }
 
+func TestSitePages_exploreAchievementItemList(t *testing.T) {
+	pages, err := sitePages()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := string(pages["site/achievements/index.html"])
+	type listItemSchema struct {
+		Type     string `json:"@type"`
+		Count    int    `json:"numberOfItems"`
+		Elements []struct {
+			Type     string `json:"@type"`
+			Position int    `json:"position"`
+			Item     struct {
+				Name        string
+				URL         string
+				Description string
+			}
+		} `json:"itemListElement"`
+	}
+	script := regexp.MustCompile(`(?s)<script type="application/ld\+json">(.*?)</script>`)
+	var itemList listItemSchema
+	found := false
+	for _, match := range script.FindAllStringSubmatch(page, -1) {
+		var schema struct {
+			Type       string         `json:"@type"`
+			MainEntity listItemSchema `json:"mainEntity"`
+		}
+		if err := json.Unmarshal([]byte(match[1]), &schema); err != nil {
+			t.Fatal(err)
+		}
+		if schema.Type == "CollectionPage" && schema.MainEntity.Type == "ItemList" {
+			itemList = schema.MainEntity
+			found = true
+			break
+		}
+	}
+	if !found {
+		t.Fatal("Explore page has no ItemList JSON-LD")
+	}
+	if itemList.Count != len(catalog.Achievements) || len(itemList.Elements) != itemList.Count {
+		t.Fatalf("catalog has %d badges; ItemList reports %d with %d elements", len(catalog.Achievements), itemList.Count, len(itemList.Elements))
+	}
+	byURL := make(map[string]catalog.Achievement)
+	for _, badge := range catalog.Achievements {
+		byURL[webui.SiteURL+"achievements/"+badge.Slug+"/"] = badge
+	}
+	previousLink := -1
+	for i, element := range itemList.Elements {
+		badge, ok := byURL[element.Item.URL]
+		if !ok || element.Item.Name != badge.Name || element.Item.Description != badge.HowToEarn {
+			t.Errorf("element %d has an unknown, duplicate or mismatched badge: %+v", i+1, element.Item)
+		}
+		delete(byURL, element.Item.URL)
+		if element.Type != "ListItem" || element.Position != i+1 {
+			t.Errorf("element %d has type %q and position %d", i+1, element.Type, element.Position)
+		}
+		link := strings.Index(page, `href="`+badge.Slug+`/"`)
+		if link <= previousLink {
+			t.Errorf("element %d (%q) doesn't follow the visible card order", i+1, badge.Slug)
+		}
+		previousLink = link
+	}
+}
+
 // Every indexed page must have valid JSON-LD, a canonical URL in the
 // sitemap, a useful title and a meta description.
 func TestSitePages_jsonLDAndCanonicalIntegrity(t *testing.T) {
@@ -370,5 +437,82 @@ func TestVerificationFiles_matchWhatGoogleIssued(t *testing.T) {
 	got := string(verificationFiles()["site/google398fb29c0f7ca94a.html"])
 	if got != "google-site-verification: google398fb29c0f7ca94a.html" {
 		t.Fatalf("verification file = %q", got)
+	}
+}
+
+func TestGenerate_includes512pxManifestIcon(t *testing.T) {
+	files, err := sitePages()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	icon, ok := files["site/gitverse-favicon-512.png"]
+	if !ok {
+		t.Fatal("generated site is missing the 512px manifest icon")
+	}
+
+	img, err := png.Decode(bytes.NewReader(icon))
+	if err != nil {
+		t.Fatalf("invalid manifest icon PNG: %v", err)
+	}
+
+	if got := img.Bounds().Size(); got.X != 512 || got.Y != 512 {
+		t.Fatalf("manifest icon dimensions = %dx%d, want 512x512", got.X, got.Y)
+	}
+}
+
+func TestGenerate_webManifest(t *testing.T) {
+	data, err := webManifest()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var manifest struct {
+		Name            string `json:"name"`
+		ShortName       string `json:"short_name"`
+		StartURL        string `json:"start_url"`
+		Display         string `json:"display"`
+		BackgroundColor string `json:"background_color"`
+		ThemeColor      string `json:"theme_color"`
+		Icons           []struct {
+			Src   string `json:"src"`
+			Sizes string `json:"sizes"`
+			Type  string `json:"type"`
+		} `json:"icons"`
+	}
+
+	if err := json.Unmarshal(data, &manifest); err != nil {
+		t.Fatalf("invalid web manifest JSON: %v", err)
+	}
+
+	if manifest.Name != "GitVerse" ||
+		manifest.ShortName != "GitVerse" ||
+		manifest.StartURL != "/" ||
+		manifest.Display != "standalone" ||
+		manifest.BackgroundColor != "#0a0a0b" ||
+		manifest.ThemeColor != "#0a0a0b" {
+		t.Errorf("unexpected manifest metadata: %+v", manifest)
+	}
+
+	if len(manifest.Icons) != 2 {
+		t.Fatalf("got %d icons, want 2", len(manifest.Icons))
+	}
+
+	wantIcons := []struct {
+		src   string
+		sizes string
+		typ   string
+	}{
+		{"/gitverse-favicon.png", "1254x1254", "image/png"},
+		{"/gitverse-favicon-512.png", "512x512", "image/png"},
+	}
+
+	for i, want := range wantIcons {
+		icon := manifest.Icons[i]
+		if icon.Src != want.src ||
+			icon.Sizes != want.sizes ||
+			icon.Type != want.typ {
+			t.Errorf("icon[%d] = %+v, want %+v", i, icon, want)
+		}
 	}
 }

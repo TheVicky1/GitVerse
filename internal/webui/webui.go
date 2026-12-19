@@ -28,6 +28,7 @@ type Crumb struct{ Name, URL string }
 // Page is one rendered page. Content names the template file that defines "content".
 type Page struct {
 	Path, URL, Title, Description, Heading, Content string
+	Image, ImageAlt                                 string
 	NoIndex, NoReferrer                             bool
 	Crumbs                                          []Crumb
 	JSONLD                                          []template.JS

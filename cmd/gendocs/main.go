@@ -117,6 +117,11 @@ func generate() (map[string][]byte, error) {
 		return nil, err
 	}
 	files["site/achievements.json"] = data
+	manifest, err := webManifest()
+	if err != nil {
+		return nil, err
+	}
+	files["site/site.webmanifest"] = manifest
 	files["site/llms.txt"] = []byte(llmsTxt())
 	files["site/llms-full.txt"] = []byte(llmsFull())
 	for path, body := range markdownPages() {
@@ -302,6 +307,34 @@ func catalogJSON() ([]byte, error) {
 		"license":      "MIT",
 		"achievements": catalog.Achievements,
 		"highlights":   catalog.Highlights,
+	}
+	b, err := json.MarshalIndent(doc, "", "  ")
+	if err != nil {
+		return nil, err
+	}
+	return append(b, '\n'), nil
+}
+
+func webManifest() ([]byte, error) {
+	doc := map[string]interface{}{
+		"name":             "GitVerse",
+		"short_name":       "GitVerse",
+		"start_url":        "/",
+		"display":          "standalone",
+		"background_color": "#0a0a0b",
+		"theme_color":      "#0a0a0b",
+		"icons": []map[string]string{
+			{
+				"src":   "/gitverse-favicon.png",
+				"sizes": "1254x1254",
+				"type":  "image/png",
+			},
+			{
+				"src":   "/gitverse-favicon-512.png",
+				"sizes": "512x512",
+				"type":  "image/png",
+			},
+		},
 	}
 	b, err := json.MarshalIndent(doc, "", "  ")
 	if err != nil {

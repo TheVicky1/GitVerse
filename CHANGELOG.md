@@ -1,3 +1,9 @@
+## [Unreleased]
+### Added
+- **CLI Enhancements:** Added `gitverse completion <bash|zsh|fish|powershell>`, `--badge <slug>` filter, `--markdown` table export, and offline `internal/cli/cli_test.go` validation coverage.
+- **SEO & Web Performance:** Added `site/site.webmanifest` + `theme-color`/`apple-touch-icon` metadata, per-badge `og:image`/`twitter:image`, explicit `twitter:*` card tags, `ItemList` JSON-LD on `/achievements/`, `bricolage-grotesque.woff2` font preload, `decoding="async"`/`fetchpriority="high"` image attributes, and Skip-to-Main-Content accessibility link.
+- **Documentation & Attribution:** Added guides for Galaxy Brain, Pair Extraordinaire, Public Sponsor, Retired/Disabled/Staff Badges, GitHub CLI (`gh`), OAuth PKCE, Rate Limit Cookbook, GitHub Actions automation, Reverse-Calibration & Provenance, Live Canary & Fixtures, Content-Negotiated Markdown, and Docker Self-Hosting, plus `NOTICE.md` and updated `LICENSE` attributions.
+
 ## [1.3.2] - 2026-11-18
 ### Added
 - Complete infrastructure guides (Docker, Kubernetes, Environment Variables, Rate Limits).

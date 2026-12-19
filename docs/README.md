@@ -8,11 +8,13 @@ This directory contains in-depth architectural specifications, development proce
 
 ## 📚 Document Index
 
-* [**Complete Technical Index**](INDEX.md) — Comprehensive directory of all 25+ guides.
-* [**Docker Container Guide**](DOCKER.md) — Multi-stage container instructions.
+* [**Complete Technical Index**](INDEX.md) — Complete directory of all 55+ technical, playbook, and contributor guides.
+* [**CLI Reference**](CLI_REFERENCE.md) — Flags (`--badge`, `--all`, `--json`, `--markdown`, `--no-color`, `--version`) and shell completions.
+* [**Docker Container Guide**](DOCKER.md) & [**Docker Self-Hosting Quickstart**](guides/DOCKER_SELF_HOSTING_GUIDE.md) — Container build, Compose, and environment setup.
 
 ### 🌟 Getting Started & Contributing
 * [**Beginner's Contribution Guide**](CONTRIBUTING-BEGINNERS.md) — Step-by-step zero-to-PR walkthrough for first-time open-source contributors.
+* [**Open Issues Catalog (29 Open)**](GITHUB_BEGINNER_ISSUES.md) — Live breakdown of open issues across Docs, SEO, WebUI, Go CLI, and Testing.
 * [**Windows Setup Guide**](CONTRIBUTING-WINDOWS.md) — Environment configuration, PowerShell commands, and tips for Windows developers.
 * [**Git Workflow**](GIT_WORKFLOW.md) — Conventional Commits, branch naming conventions, and pull request guidelines.
 * [**Development Guide**](DEVELOPMENT.md) — Local preview server, running tests, CLI compilation, and code structure.
@@ -21,14 +23,15 @@ This directory contains in-depth architectural specifications, development proce
 * [**System Architecture**](ARCHITECTURE.md) — Dual-Engine architecture (Go CLI + Vercel Web), in-memory execution, and caching.
 * [**Feature Inventory**](FEATURES.md) — Exhaustive catalog of all 15 achievements, 6 profile highlights, and tier formulas.
 * [**Data Model & Provenance**](DATA_MODEL.md) — Data contracts, JSON schemas, and provenance categories (`official`, `calibrated`, `counted`).
+* [**Reverse-Calibration & Provenance Model**](guides/REVERSE_CALIBRATION_AND_PROVENANCE.md) — Deep dive into Pull Shark, Starstruck, and Galaxy Brain calibration.
 * [**Design System Specification**](DESIGN_SYSTEM.md) — Space Aurora luxury dark mode tokens, typography scale, and components.
-* [**Security Architecture**](SECURITY.md) — Zero-retention model, ephemeral OAuth token handling, and immediate revocation.
+* [**Security Architecture**](SECURITY.md) & [**OAuth PKCE Flow Guide**](auth/GITHUB_OAUTH_PKCE_GUIDE.md) — Zero-retention model, ephemeral OAuth token handling, and immediate revocation.
 
 ### 🚀 Operations & Quality Assurance
-* [**Testing Strategy**](TESTING.md) — Weekly canary test suites, unit testing, and fixture regeneration.
-* [**Release Management**](RELEASE_MANAGEMENT.md) — Semantic Versioning policy, tag governance (v1.0–v1.3), and release checklists.
+* [**Testing Strategy**](TESTING.md) & [**Canary & Fixtures Guide**](guides/CANARY_AND_FIXTURES_GUIDE.md) — Weekly canary test suites, unit testing, and gzipped HTML fixtures.
+* [**Release Management**](RELEASE_MANAGEMENT.md) — Semantic Versioning policy, tag governance (`v1.0`–`v1.3`), and release checklists.
 * [**Product Roadmap**](ROADMAP.md) — Verified milestone implementation and future platform enhancements.
-* [**Troubleshooting Runbook**](TROUBLESHOOTING.md) — Common error resolution for rate limits, token scopes, and build errors.
+* [**Troubleshooting Runbook**](TROUBLESHOOTING.md) & [**Auth Troubleshooting**](TROUBLESHOOTING_AUTH.md) — Rate limits, token scopes, and build fixes.
 * [**GitHub Metadata**](GITHUB_METADATA.md) — Repository topics, description, social preview, and discovery taxonomy.
 
 ---
@@ -39,10 +42,10 @@ This directory contains in-depth architectural specifications, development proce
 # Start the local preview server with instant hot-reload
 node scripts/serve-preview.cjs
 
-# Run frontend test suite
+# Run Go and frontend test suites
+go test ./...
 node --test internal/webui/jstest/*.test.mjs
 
 # Build the CLI application
 go build -o gitverse ./cmd/gitverse
 ```
-

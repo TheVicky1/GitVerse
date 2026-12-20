@@ -280,7 +280,11 @@ func writeBadgeDetails(w io.Writer, s style, row report.Row) {
 	if row.Official != nil && len(row.Official.Milestones) > 0 {
 		fmt.Fprintf(w, "      %s\n", s.dim("Milestone history:"))
 		for _, milestone := range row.Official.Milestones {
-			fmt.Fprintf(w, "      %s\n", s.dim("↳ "+milestone.Label))
+			line := "↳ " + milestone.Label
+			if milestone.URL != "" {
+				line += " (" + milestone.URL + ")"
+			}
+			fmt.Fprintf(w, "      %s\n", s.dim(line))
 		}
 	}
 }

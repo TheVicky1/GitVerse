@@ -8,6 +8,31 @@ import (
 
 var pullShark = []int{2, 16, 128, 1024}
 
+func TestStand_tierBoundaries(t *testing.T) {
+	cases := []struct {
+		official int
+		count    int
+		want     Standing
+	}{
+		{0, 0, Standing{Target: 2, Remaining: 2}},
+		{0, 1, Standing{Count: 1, Target: 2, Remaining: 1}},
+		{0, 2, Standing{Tier: 1, Count: 2, Floor: 2, Target: 16, Remaining: 14, IsAhead: true}},
+		{1, 15, Standing{Tier: 1, Count: 15, Floor: 2, Target: 16, Remaining: 1}},
+		{1, 16, Standing{Tier: 2, Count: 16, Floor: 16, Target: 128, Remaining: 112, IsAhead: true}},
+		{2, 16, Standing{Tier: 2, Count: 16, Floor: 16, Target: 128, Remaining: 112}},
+		{2, 127, Standing{Tier: 2, Count: 127, Floor: 16, Target: 128, Remaining: 1}},
+		{2, 128, Standing{Tier: 3, Count: 128, Floor: 128, Target: 1024, Remaining: 896, IsAhead: true}},
+		{3, 1023, Standing{Tier: 3, Count: 1023, Floor: 128, Target: 1024, Remaining: 1}},
+		{3, 1024, Standing{Tier: 4, Count: 1024, Floor: 1024, IsMax: true, IsAhead: true}},
+		{4, 1025, Standing{Tier: 4, Count: 1025, Floor: 1024, IsMax: true}},
+	}
+	for _, c := range cases {
+		if got := Stand(pullShark, c.official, c.count); got != c.want {
+			t.Errorf("Stand(pullShark, %d, %d) = %+v, want %+v", c.official, c.count, got, c.want)
+		}
+	}
+}
+
 func TestStand_betweenTiers(t *testing.T) {
 	s := Stand(pullShark, 3, 155)
 	if s.Tier != 3 || s.Count != 155 || s.Floor != 128 || s.Target != 1024 || s.Remaining != 869 || s.IsMax || s.IsAhead {

@@ -41,6 +41,7 @@
   <link rel="preload" href="{{.Base}}fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{.Base}}style.css">
   <link rel="alternate" type="application/json" href="{{.Base}}achievements.json" title="Achievement catalog (JSON)">
+  <link rel="search" type="application/opensearchdescription+xml" title="GitVerse" href="{{.Base}}opensearch.xml">
   {{range .P.JSONLD}}
   <script type="application/ld+json">{{.}}</script>
   {{end}}

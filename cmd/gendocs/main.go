@@ -122,6 +122,7 @@ func generate() (map[string][]byte, error) {
 		return nil, err
 	}
 	files["site/site.webmanifest"] = manifest
+	files["site/opensearch.xml"] = []byte(openSearchXML())
 	files["site/llms.txt"] = []byte(llmsTxt())
 	files["site/llms-full.txt"] = []byte(llmsFull())
 	for path, body := range markdownPages() {
@@ -468,4 +469,16 @@ func sitemap() string {
 	}
 	b.WriteString("</urlset>\n")
 	return b.String()
+}
+
+func openSearchXML() string {
+	return fmt.Sprintf(`<?xml version="1.0" encoding="UTF-8"?>
+<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">
+  <ShortName>GitVerse</ShortName>
+  <Description>Check GitHub profile achievements and badge tiers on GitVerse.</Description>
+  <InputEncoding>UTF-8</InputEncoding>
+  <Image width="32" height="32" type="image/png">%sgitverse-favicon.png</Image>
+  <Url type="text/html" method="get" template="%sresult?u={searchTerms}"/>
+</OpenSearchDescription>
+`, webui.SiteURL, webui.SiteURL)
 }

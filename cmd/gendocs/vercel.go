@@ -41,6 +41,8 @@ func vercelJSON() ([]byte, error) {
 			{"source": "/(.*)", "headers": headers},
 			// Pages answer HTML or Markdown by Accept, so caches must key on it.
 			{"source": "/(.*)", "headers": []map[string]string{{"key": "Vary", "value": "Accept"}}},
+			{"source": "/fonts/(.*)", "headers": []map[string]string{{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}}},
+			{"source": `/(.*)\.(png|svg|jpg|ico)`, "headers": []map[string]string{{"key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800"}}},
 			{"source": "/auth/callback", "headers": callback},
 			{"source": "/auth/callback/(.*)", "headers": callback},
 		},

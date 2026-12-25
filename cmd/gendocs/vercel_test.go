@@ -146,3 +146,43 @@ func TestVercelJSON_routesMarkdownRequestsBeforeTheFilesystemAndVariesOnAccept(t
 		t.Fatal("no Vary: Accept on every path")
 	}
 }
+
+func TestVercelJSON_setsCacheControlForFontsAndStaticImagesBeforeCallback(t *testing.T) {
+	b, err := vercelJSON()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cfg struct {
+		Headers []struct {
+			Source  string
+			Headers []struct{ Key, Value string }
+		}
+	}
+	if err := json.Unmarshal(b, &cfg); err != nil {
+		t.Fatal(err)
+	}
+	findRule := func(src string) (int, map[string]string) {
+		for i, h := range cfg.Headers {
+			if h.Source == src {
+				m := map[string]string{}
+				for _, kv := range h.Headers {
+					m[kv.Key] = kv.Value
+				}
+				return i, m
+			}
+		}
+		return -1, nil
+	}
+	fontIdx, fontH := findRule("/fonts/(.*)")
+	if fontIdx < 0 || fontH["Cache-Control"] != "public, max-age=31536000, immutable" {
+		t.Fatalf("fonts rule = (%d, %v)", fontIdx, fontH)
+	}
+	imgIdx, imgH := findRule(`/(.*)\.(png|svg|jpg|ico)`)
+	if imgIdx < 0 || imgH["Cache-Control"] != "public, max-age=86400, stale-while-revalidate=604800" {
+		t.Fatalf("images rule = (%d, %v)", imgIdx, imgH)
+	}
+	cbIdx, _ := findRule("/auth/callback")
+	if fontIdx >= cbIdx || imgIdx >= cbIdx {
+		t.Fatalf("asset cache rules (%d, %d) must precede /auth/callback (%d)", fontIdx, imgIdx, cbIdx)
+	}
+}

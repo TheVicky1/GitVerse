@@ -58,6 +58,7 @@ func main() {
 	mux.HandleFunc("/result", cfg.Result)
 	mux.HandleFunc("/auth/login", cfg.Login)
 	mux.HandleFunc("/api/private", cfg.Private)
+	mux.HandleFunc("/api/stars", cfg.Stars)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		// The vercel.json Markdown route, which `vercel dev` would not apply (no `has` locally).
 		if web.WantsMarkdown(r) {

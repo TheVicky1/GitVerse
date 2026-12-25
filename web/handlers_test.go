@@ -46,6 +46,9 @@ func TestResult_publicReportIsCachedAndShareable(t *testing.T) {
 	if cc := w.Header().Get("Cache-Control"); cc != "public, s-maxage=3600, stale-while-revalidate=86400" {
 		t.Fatalf("Cache-Control = %q", cc)
 	}
+	if xrt := w.Header().Get("X-Robots-Tag"); xrt != "noindex" {
+		t.Fatalf("X-Robots-Tag = %q, want noindex", xrt)
+	}
 	if w.Header().Get("Content-Security-Policy") == "" || w.Header().Get("Set-Cookie") != "" {
 		t.Fatal("missing CSP or unexpected cookie")
 	}
@@ -61,6 +64,9 @@ func TestResult_badAndUnknownUsernames(t *testing.T) {
 		}
 		if !strings.HasPrefix(w.Header().Get("Cache-Control"), "public, s-maxage=60") {
 			t.Errorf("%s: errors must be cached briefly, got %q", path, w.Header().Get("Cache-Control"))
+		}
+		if xrt := w.Header().Get("X-Robots-Tag"); xrt != "noindex" {
+			t.Errorf("%s: X-Robots-Tag = %q, want noindex", path, xrt)
 		}
 	}
 }
@@ -473,4 +479,38 @@ func TestPrivate_slowExchangeIsATimeoutWithNothingToRevoke(t *testing.T) {
 		t.Fatalf("status %d reason %q revoked %v", w.Code, w.Header().Get("X-Error-Reason"), gh.revoked)
 	}
 	leakCheck(t, w, logs)
+}
+
+func TestStars_emitsNoindexAndReturnsCount(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/repos/TheVicky1/GitVerse" {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"stargazers_count":42}`))
+	}))
+	defer srv.Close()
+
+	c, _ := testConfig(t, nil)
+	c.GitHub.APIURL = srv.URL
+	c.GitHub.HTTP = srv.Client()
+
+	w := httptest.NewRecorder()
+	c.Stars(w, httptest.NewRequest("GET", "/api/stars", nil))
+	if w.Code != http.StatusOK {
+		t.Fatalf("status %d", w.Code)
+	}
+	if got := w.Header().Get("X-Robots-Tag"); got != "noindex" {
+		t.Errorf("X-Robots-Tag = %q, want noindex", got)
+	}
+	if got := w.Header().Get("Content-Type"); got != "application/json; charset=utf-8" {
+		t.Errorf("Content-Type = %q", got)
+	}
+	if got := w.Header().Get("Content-Security-Policy"); got == "" {
+		t.Error("missing Content-Security-Policy")
+	}
+	if strings.TrimSpace(w.Body.String()) != `{"stargazers_count":42}` {
+		t.Errorf("body = %q", w.Body.String())
+	}
 }

@@ -38,6 +38,21 @@ func TestRender_usesTheVercelDomainAndRootPaths(t *testing.T) {
 	}
 }
 
+func TestRender_checkStatusRegions(t *testing.T) {
+	for _, tc := range []struct{ content, want string }{
+		{"check.html", `id="check-status" role="status" aria-live="polite"></span>`},
+		{"callback.html", `id="status" role="status" aria-live="polite">`},
+	} {
+		b, err := Render(Page{URL: SiteURL, Content: tc.content})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(string(b), tc.want) {
+			t.Errorf("%s lacks %s", tc.content, tc.want)
+		}
+	}
+}
+
 func TestRender_twitterTags(t *testing.T) {
 	b, err := Render(Page{Path: "404.html", URL: SiteURL + "404.html", Title: "T", Description: "D",
 		Heading: "H", Content: "404.html", NoIndex: true})
@@ -252,6 +267,7 @@ func TestRender_defaultOpenGraphImage(t *testing.T) {
 		}
 	}
 }
+
 const primaryFontURL = "/fonts/bricolage-grotesque.woff2"
 
 // tagStrings returns the inside of every <tagName ...> start tag in htmlDoc (outside <script> blocks).

@@ -7,7 +7,8 @@
   var code = p.get("code"), state = p.get("state"), err = p.get("error"), denied = err === "access_denied";
   history.replaceState(null, "", location.pathname);
   function show(id) {
-    document.getElementById("status").hidden = true;
+    document.getElementById("checking").hidden = true;
+    document.getElementById("result").setAttribute("aria-busy", "false");
     var el = document.getElementById("error-" + id) || document.getElementById("error-internal");
     el.hidden = false;
     if (window.gha) window.gha.track("check_error", { reason: id });
@@ -16,6 +17,9 @@
     if (denied) return show("denied");
     if (err) return show("internal"); // any other OAuth error: redirect_uri_mismatch, application_suspended, ...
     if (!code || !state) return show("state");
+    // Leave the status region free to announce progress while the report loads.
+    document.getElementById("result").setAttribute("aria-busy", "true");
+    document.getElementById("checking").hidden = false;
     fetch("/api/private", {
       method: "POST",
       credentials: "same-origin",
@@ -31,9 +35,10 @@
     });
   }
   function render(html) {
-    document.getElementById("status").hidden = true;
+    document.getElementById("checking").hidden = true;
     var out = document.getElementById("result");
     out.innerHTML = html; // server-rendered by html/template on our own origin
+    out.setAttribute("aria-busy", "false");
     if (window.gha) {
       window.gha.track("signin_complete");
       window.gha.reportView(out.querySelector("[data-report]"));

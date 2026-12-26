@@ -320,6 +320,9 @@
         var val = input ? input.value.trim() : "";
         if (LOGIN.test(val)) {
           set(USER, val);
+          // Keep the announcement outside the busy button.
+          var status = document.getElementById("check-status");
+          if (status) status.textContent = "Checking your achievements…";
           if (btn && btn.classList && !btn.classList.contains("is-loading")) {
             btn.classList.add("is-loading");
             btn.setAttribute("aria-busy", "true");

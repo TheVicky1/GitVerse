@@ -185,7 +185,9 @@ function loadApp(opts = {}) {
   const page = buildPage();
   if (opts.lookup) {
     page.lookup = new FakeEl(page.doc, "input", { name: "u" });
-    new FakeEl(page.doc, "form", { id: "check-form" }, [page.lookup]);
+    const form = new FakeEl(page.doc, "form", { id: "check-form" }, [page.lookup]);
+    page.status = new FakeEl(page.doc, "span", { id: "check-status" });
+    form.addEventListener = (event, handler) => { if (event === "submit") page.submit = handler; };
   }
   const ctx = sandbox(page.doc, {
     local: opts.local || fakeStorage(),
@@ -197,6 +199,44 @@ function loadApp(opts = {}) {
   vm.runInContext(APP_JS, ctx, { filename: "app.js" });
   return page;
 }
+
+test("app.js: only a valid submission announces a check", () => {
+  const { lookup, submit, status } = loadApp({ lookup: true });
+  lookup.value = "bad name";
+  submit();
+  assert.equal(status.textContent, "");
+  lookup.value = "octocat";
+  submit();
+  assert.equal(status.textContent, "Checking your achievements…");
+});
+
+test("callback.js: mark only the report busy and clear it on success or failure", async () => {
+  const script = fs.readFileSync(new URL("callback.js", staticDir), "utf8");
+  for (const ok of [true, false]) {
+    const doc = new FakeDocument();
+    const checking = new FakeEl(doc, "div", { id: "checking" });
+    const result = new FakeEl(doc, "div", { id: "result" });
+    const error = new FakeEl(doc, "div", { id: "error-network" });
+    checking.hidden = error.hidden = true;
+    const ctx = sandbox(doc, {
+      search: "?code=test&state=test",
+      fetchImpl: async () => {
+        if (!ok) throw new Error("offline");
+        return { ok, text: async () => "report" };
+      },
+    });
+    ctx.history = { replaceState() {} };
+    ctx.URLSearchParams = URLSearchParams;
+    vm.runInContext(script, ctx);
+    assert.equal(checking.hidden, false);
+    assert.equal(result.getAttribute("aria-busy"), "true");
+    await settle();
+    assert.equal(result.getAttribute("aria-busy"), "false");
+    assert.equal(checking.hidden, true);
+    assert.equal(error.hidden, ok);
+    if (ok) assert.equal(result.innerHTML, "report");
+  }
+});
 
 test("app.js: slash focuses the username field when the lookup form is present", () => {
   const { doc, themeBtn, lookup } = loadApp({ lookup: true });

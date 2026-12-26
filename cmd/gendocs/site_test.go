@@ -516,3 +516,58 @@ func TestGenerate_webManifest(t *testing.T) {
 		}
 	}
 }
+
+func TestSitePages_homeWebSiteSearchActionJSONLD(t *testing.T) {
+	pages, err := sitePages()
+	if err != nil {
+		t.Fatal(err)
+	}
+	home := string(pages["site/index.html"])
+	scriptRe := regexp.MustCompile(`(?s)<script type="application/ld\+json">(.*?)</script>`)
+	var website struct {
+		Context         string `json:"@context"`
+		Type            string `json:"@type"`
+		Name            string `json:"name"`
+		URL             string `json:"url"`
+		PotentialAction struct {
+			Type       string `json:"@type"`
+			QueryInput string `json:"query-input"`
+			Target     struct {
+				Type        string `json:"@type"`
+				URLTemplate string `json:"urlTemplate"`
+			} `json:"target"`
+		} `json:"potentialAction"`
+	}
+	found := false
+	for _, m := range scriptRe.FindAllStringSubmatch(home, -1) {
+		var probe struct {
+			Type string `json:"@type"`
+		}
+		if err := json.Unmarshal([]byte(m[1]), &probe); err != nil {
+			t.Fatalf("invalid JSON-LD on homepage: %v", err)
+		}
+		if probe.Type == "WebSite" {
+			if err := json.Unmarshal([]byte(m[1]), &website); err != nil {
+				t.Fatalf("invalid WebSite JSON-LD: %v", err)
+			}
+			found = true
+			break
+		}
+	}
+	if !found {
+		t.Fatal("homepage has no WebSite JSON-LD")
+	}
+	if website.Context != "https://schema.org" || website.Name != "GitVerse" || website.URL != webui.SiteURL {
+		t.Errorf("unexpected WebSite metadata: %+v", website)
+	}
+	wantTemplate := webui.SiteURL + "result?u={search_term_string}"
+	if website.PotentialAction.Type != "SearchAction" ||
+		website.PotentialAction.QueryInput != "required name=search_term_string" ||
+		website.PotentialAction.Target.Type != "EntryPoint" ||
+		website.PotentialAction.Target.URLTemplate != wantTemplate {
+		t.Errorf("unexpected SearchAction: %+v", website.PotentialAction)
+	}
+	if !strings.Contains(home, `<form action="/result" method="get" id="check-form">`) || !strings.Contains(home, `name="u"`) {
+		t.Error("homepage lookup form does not match SearchAction target /result?u=...")
+	}
+}

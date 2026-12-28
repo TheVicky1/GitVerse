@@ -41,9 +41,10 @@ the button will perform, not the current state.
 
 - The lookup form uses `id="check-form"` and a GET submission, so the result is a
   normal, linkable page.
-- Validation/error messages use `role="alert"` so screen readers announce them.
-- The sign-in callback status uses `role="status" aria-live="polite"` for unobtrusive
-  progress updates.
+- The lookup form announces a valid submission in a polite status region outside
+  the busy button. Server-rendered validation errors keep `role="alert"`.
+- The sign-in callback shares one `role="status" aria-live="polite"` region for
+  progress and errors. Only the report is marked busy while the check runs.
 
 ## 3. Colour contrast and dark theme
 

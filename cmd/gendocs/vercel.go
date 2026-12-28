@@ -22,6 +22,9 @@ func vercelJSON() ([]byte, error) {
 		{"key": "Cache-Control", "value": "no-store"},
 		{"key": "X-Robots-Tag", "value": "noindex"},
 	}
+	noindex := []map[string]string{
+		{"key": "X-Robots-Tag", "value": "noindex"},
+	}
 	cfg := map[string]any{
 		"$schema":         "https://openapi.vercel.sh/vercel.json",
 		"outputDirectory": "site",
@@ -45,6 +48,8 @@ func vercelJSON() ([]byte, error) {
 			{"source": `/(.*)\.(png|svg|jpg|ico)`, "headers": []map[string]string{{"key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800"}}},
 			{"source": "/auth/callback", "headers": callback},
 			{"source": "/auth/callback/(.*)", "headers": callback},
+			{"source": "/api/(.*)", "headers": noindex},
+			{"source": "/result", "headers": noindex},
 		},
 	}
 	b, err := json.MarshalIndent(cfg, "", "  ")

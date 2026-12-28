@@ -25,6 +25,7 @@ type Milestone struct {
 	N     int    `json:"n,omitempty"`    // the ordinal GitHub counted to (2nd → 2), 0 if none
 	PR    string `json:"pr,omitempty"`   // "owner/repo#123", empty when private ("inaccessible")
 	Repo  string `json:"repo,omitempty"` // "owner/repo" for repository milestones (Starstruck)
+	URL   string `json:"url,omitempty"`  // "https://github.com/..." for public milestones, empty when private
 	Label string `json:"label"`
 }
 
@@ -141,8 +142,14 @@ func ParseDetail(slug, fragment string) Detail {
 		}
 		if m := rePRLink.FindStringSubmatch(body); m != nil {
 			ms.PR = m[1] + "#" + m[2]
+			if isValidRepo(m[1]) && isDigits(m[2]) {
+				ms.URL = "https://github.com/" + m[1] + "/pull/" + m[2]
+			}
 		} else if m := reRepoLink.FindStringSubmatch(body); m != nil {
 			ms.Repo = m[1]
+			if isValidRepo(m[1]) {
+				ms.URL = "https://github.com/" + m[1]
+			}
 		}
 		d.Milestones = append(d.Milestones, ms)
 	}
@@ -225,4 +232,16 @@ var reLogin = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9-]{0,38}$`)
 // before a username reaches a URL or a search query.
 func IsLogin(s string) bool {
 	return reLogin.MatchString(s) && !strings.HasSuffix(s, "-") && !strings.Contains(s, "--")
+}
+
+func isValidRepo(s string) bool {
+	if strings.ContainsAny(s, " \t\r\n?#") {
+		return false
+	}
+	owner, name, ok := strings.Cut(s, "/")
+	return ok && owner != "" && name != "" && !strings.Contains(name, "/")
+}
+
+func isDigits(s string) bool {
+	return s != "" && strings.Trim(s, "0123456789") == ""
 }

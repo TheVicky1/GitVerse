@@ -137,6 +137,7 @@ func (c *Config) build(ctx context.Context, user, token string) (*report.Report,
 // Result serves GET /result?u=<login>: public data, cached at the CDN, shareable.
 func (c *Config) Result(w http.ResponseWriter, r *http.Request) {
 	setSecurityHeaders(w)
+	w.Header().Set("X-Robots-Tag", "noindex")
 	user := r.URL.Query().Get("u")
 	fail := func(status int, reason, msg string) {
 		w.Header().Set("Cache-Control", "public, s-maxage=60")
@@ -328,6 +329,7 @@ func (c *Config) Private(w http.ResponseWriter, r *http.Request) {
 // Stars serves GET /api/stars: returns the live repository stargazers_count with edge caching.
 func (c *Config) Stars(w http.ResponseWriter, r *http.Request) {
 	setSecurityHeaders(w)
+	w.Header().Set("X-Robots-Tag", "noindex")
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300")
 

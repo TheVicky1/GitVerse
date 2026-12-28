@@ -87,6 +87,24 @@
         }
       ],
       "source": "/auth/callback/(.*)"
+    },
+    {
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ],
+      "source": "/api/(.*)"
+    },
+    {
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ],
+      "source": "/result"
     }
   ],
   "outputDirectory": "site",

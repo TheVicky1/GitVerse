@@ -52,6 +52,7 @@
 ## Contributing, Governance & Community
 * [Contributing Overview](README.md)
 * [Development Guide](DEVELOPMENT.md)
+* [Local Toolchain Guide (Makefile & verify-all)](guides/LOCAL_TOOLCHAIN_GUIDE.md)
 * [Beginner's Contribution Guide](CONTRIBUTING-BEGINNERS.md)
 * [Windows Setup Guide](CONTRIBUTING-WINDOWS.md)
 * [VS Code Setup Guide](setup/VSCODE_SETUP_GUIDE.md)

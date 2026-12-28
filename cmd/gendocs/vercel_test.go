@@ -146,3 +146,38 @@ func TestVercelJSON_routesMarkdownRequestsBeforeTheFilesystemAndVariesOnAccept(t
 		t.Fatal("no Vary: Accept on every path")
 	}
 }
+
+func TestVercelJSON_noindexRulesCoverAPIAndResultWithoutAffectingPages(t *testing.T) {
+	b, err := vercelJSON()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cfg struct {
+		Headers []struct {
+			Source  string
+			Headers []struct{ Key, Value string }
+		}
+	}
+	if err := json.Unmarshal(b, &cfg); err != nil {
+		t.Fatal(err)
+	}
+	bySource := map[string]map[string]string{}
+	for _, rule := range cfg.Headers {
+		m := bySource[rule.Source]
+		if m == nil {
+			m = map[string]string{}
+			bySource[rule.Source] = m
+		}
+		for _, h := range rule.Headers {
+			m[h.Key] = h.Value
+		}
+	}
+	if got := bySource["/(.*)"]["X-Robots-Tag"]; got != "" {
+		t.Errorf("global rule must not set X-Robots-Tag, got %q", got)
+	}
+	for _, src := range []string{"/api/(.*)", "/result", "/auth/callback", "/auth/callback/(.*)"} {
+		if got := bySource[src]["X-Robots-Tag"]; got != "noindex" {
+			t.Errorf("%s: X-Robots-Tag = %q, want noindex", src, got)
+		}
+	}
+}

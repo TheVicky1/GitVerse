@@ -425,3 +425,35 @@ func TestMarkdown_respectsAllAndWarnings(t *testing.T) {
 		t.Fatal("markdown output with All=true should include archive badges")
 	}
 }
+
+func TestSelectedBadgeDetails_includesMilestoneSourceURLs(t *testing.T) {
+	row := report.Row{
+		Slug: "pull-shark", Name: "Pull Shark", Kind: catalog.Earnable,
+		Status: report.Earned, Tier: 2, Tiers: []int{2, 16, 128, 1024},
+		Unlocked: "2024-02-09", Official: &official.Detail{Milestones: []official.Milestone{
+			{N: 2, PR: "DapperLib/Dapper#32", URL: "https://github.com/DapperLib/Dapper/pull/32", Label: "2nd pull request merged"},
+			{N: 16, Label: "16th pull request merged"},
+		}},
+	}
+	r := &report.Report{User: "octocat", Achievements: []report.Row{row}}
+	gotText := text(t, r, Options{All: true, BadgeDetails: true})
+	wantText := "↳ 2nd pull request merged (https://github.com/DapperLib/Dapper/pull/32)\n      ↳ 16th pull request merged"
+	if !strings.Contains(gotText, wantText) {
+		t.Fatalf("text output missing expected milestone URL:\n%s", gotText)
+	}
+	var jsonOut bytes.Buffer
+	if err := JSON(&jsonOut, r); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(jsonOut.String(), `"url": "https://github.com/DapperLib/Dapper/pull/32"`) {
+		t.Fatalf("JSON missing public milestone url:\n%s", jsonOut.String())
+	}
+	var decoded report.Report
+	if err := json.Unmarshal(jsonOut.Bytes(), &decoded); err != nil {
+		t.Fatal(err)
+	}
+	ms := decoded.Achievements[0].Official.Milestones
+	if ms[0].URL != "https://github.com/DapperLib/Dapper/pull/32" || ms[1].URL != "" {
+		t.Fatalf("decoded milestone URLs = %+v", ms)
+	}
+}

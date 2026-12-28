@@ -217,16 +217,68 @@ func TestParseDetail_ordinalIsTheLastOneInTheRow(t *testing.T) {
 func TestIsLogin(t *testing.T) {
 	// Regression: "torvalds?x" became /torvalds?x?tab=achievements and printed a wrong
 	// report for torvalds under another name.
-	valid := []string{"torvalds", "TheVicky1", "a", "Schweinepriester", "dependabot-preview", "a-b-c", "x1234567890123456789012345678901234567"}
-	invalid := []string{"", "torvalds?x", "../etc", "a b", "-lead", "trail-", "dou--ble", "a/b", "x12345678901234567890123456789012345678901"}
-	for _, s := range valid {
-		if !IsLogin(s) {
-			t.Errorf("IsLogin(%q) = false", s)
+	tests := []struct {
+		login string
+		want  bool
+	}{
+		{"a", true},
+		{"7", true},
+		{"torvalds", true},
+		{"TheVicky1", true},
+		{"Schweinepriester", true},
+		{"dependabot-preview", true},
+		{"a-b-c", true},
+		{"a1-B2", true},
+		{strings.Repeat("a", 39), true},
+		{strings.Repeat("a", 40), false},
+		{"", false},
+		{"-lead", false},
+		{"trail-", false},
+		{"dou--ble", false},
+		{"a/b", false},
+		{"torvalds?x", false},
+		{"../etc", false},
+		{"a b", false},
+		{"a_b", false},
+	}
+	for _, tt := range tests {
+		if got := IsLogin(tt.login); got != tt.want {
+			t.Errorf("IsLogin(%q) = %t, want %t", tt.login, got, tt.want)
 		}
 	}
-	for _, s := range invalid {
-		if IsLogin(s) {
-			t.Errorf("IsLogin(%q) = true", s)
+}
+
+func TestParseDetail_milestoneSourceURLs(t *testing.T) {
+	ps := ParseDetail("pull-shark", loadFixture(t, "brannon", "detail-pull-shark"))
+	wantPS := []string{"https://github.com/DapperLib/Dapper/pull/32", "", ""}
+	if len(ps.Milestones) != len(wantPS) {
+		t.Fatalf("pull-shark milestones = %+v", ps.Milestones)
+	}
+	for i, want := range wantPS {
+		if ps.Milestones[i].URL != want {
+			t.Errorf("pull-shark milestone %d URL = %q, want %q", i, ps.Milestones[i].URL, want)
 		}
+	}
+
+	ss := ParseDetail("starstruck", loadFixture(t, "ljharb", "detail-starstruck"))
+	wantSS := []string{
+		"https://github.com/es-shims/es6-shim",
+		"https://github.com/ljharb/qs",
+		"https://github.com/enzymejs/enzyme",
+		"https://github.com/enzymejs/enzyme",
+	}
+	if len(ss.Milestones) != len(wantSS) {
+		t.Fatalf("starstruck milestones = %+v", ss.Milestones)
+	}
+	for i, want := range wantSS {
+		if ss.Milestones[i].URL != want {
+			t.Errorf("starstruck milestone %d URL = %q, want %q", i, ss.Milestones[i].URL, want)
+		}
+	}
+
+	// Private / inaccessible milestone with no link must never fabricate a URL.
+	priv := ParseDetail("pull-shark", `<div class="achievement-history-tier"><div class="TimelineItem-body">Merged 16th pull request in inaccessible repository</div></div>`)
+	if len(priv.Milestones) != 1 || priv.Milestones[0].URL != "" {
+		t.Fatalf("private milestone = %+v, want empty URL", priv.Milestones)
 	}
 }

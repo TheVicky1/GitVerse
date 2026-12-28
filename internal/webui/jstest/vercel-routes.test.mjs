@@ -42,3 +42,21 @@ test("the Markdown route only fires for Accept: text/markdown", () => {
   assert.ok(re.test("text/html, text/markdown;q=0.5"));
   assert.equal(re.test("text/html,application/xhtml+xml,*/*;q=0.8"), false);
 });
+
+test("X-Robots-Tag noindex applies to /api/*, /result, and /auth/callback* but not SEO pages", () => {
+  const noindexSources = cfg.headers
+    .filter((rule) => rule.headers.some((h) => h.key === "X-Robots-Tag" && h.value === "noindex"))
+    .map((rule) => rule.source);
+
+  assert.ok(noindexSources.includes("/api/(.*)"), "missing /api/(.*) noindex rule");
+  assert.ok(noindexSources.includes("/result"), "missing /result noindex rule");
+  assert.ok(!noindexSources.includes("/(.*)"), "global rule must not emit noindex");
+
+  const matchers = noindexSources.map((src) => new RegExp("^" + src + "$"));
+  for (const path of ["/api/result", "/api/stars", "/api/private", "/api/login", "/result", "/auth/callback", "/auth/callback/"]) {
+    assert.ok(matchers.some((re) => re.test(path)), `${path} should receive X-Robots-Tag: noindex`);
+  }
+  for (const path of ["/", "/achievements/", "/achievements/pull-shark/", "/methodology/", "/about/"]) {
+    assert.equal(matchers.some((re) => re.test(path)), false, `${path} must remain indexable`);
+  }
+});

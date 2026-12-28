@@ -182,8 +182,18 @@ func TestVercelJSON_setsCacheControlForFontsAndStaticImagesBeforeCallback(t *tes
 		t.Fatalf("images rule = (%d, %v)", imgIdx, imgH)
 	}
 	cbIdx, _ := findRule("/auth/callback")
+	apiIdx, _ := findRule("/api/(.*)")
 	if fontIdx >= cbIdx || imgIdx >= cbIdx {
 		t.Fatalf("asset cache rules (%d, %d) must precede /auth/callback (%d)", fontIdx, imgIdx, cbIdx)
+	}
+	for _, source := range []string{`/(.*)\.(css|js)`, `/(.*)\.(xml|txt|json)`} {
+		i, h := findRule(source)
+		if i < 0 || h["Cache-Control"] != "public, max-age=3600, stale-while-revalidate=86400" {
+			t.Fatalf("%s rule = (%d, %v)", source, i, h)
+		}
+		if i >= cbIdx || i >= apiIdx {
+			t.Fatalf("%s rule (%d) must precede /auth/callback (%d) and /api/ (%d)", source, i, cbIdx, apiIdx)
+		}
 	}
 }
 

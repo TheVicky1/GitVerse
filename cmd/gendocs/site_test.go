@@ -240,8 +240,10 @@ func TestSitePages_badgePageShowsEveryTierMedal(t *testing.T) {
 	if m := string(pages["site/methodology/index.html"]); !strings.Contains(m, `<div class="prose">`) {
 		t.Error("methodology is not in a readable column")
 	}
-	if cb := string(pages["site/auth/callback/index.html"]); !strings.Contains(cb, `<div id="status" class="notice checking" role="status" aria-live="polite">`) {
-		t.Error("callback status card lost its id, role or style")
+	cb := string(pages["site/auth/callback/index.html"])
+	if !strings.Contains(cb, `<div id="status" role="status" aria-live="polite">
+<div id="checking" class="notice checking" hidden>`) {
+		t.Error("callback status region must contain the initially hidden progress card")
 	}
 }
 

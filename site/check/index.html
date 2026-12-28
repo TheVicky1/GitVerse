@@ -80,6 +80,7 @@
   <input id="u" name="u" required autocomplete="username" autocapitalize="off" spellcheck="false" aria-keyshortcuts="/"
     pattern="[A-Za-z0-9][A-Za-z0-9\-]{0,38}" value="">
   <button type="submit" class="btn primary">Check</button>
+  <span class="visually-hidden" id="check-status" role="status" aria-live="polite"></span>
 </form>
 
     <p class="signin">Want to access private repositories? <a href="/auth/login" data-signin class="signin-link"><strong>Sign in with GitHub</strong></a></p>
@@ -98,7 +99,7 @@
   <footer class="aurora-footer">
     <div class="aurora-footer-top">
       <a href="/privacy/" class="footer-privacy-link">Privacy Policy</a>
-      <span class="footer-copyright">© 2026 Vicky Patel. All Rights Reserved.</span>
+      <span class="footer-copyright">© 2026 Vicky Patel · MIT License</span>
     </div>
     <div class="aurora-footer-watermark" aria-hidden="true">
       <span>GITVERSE</span>

@@ -43,6 +43,38 @@ test("the Markdown route only fires for Accept: text/markdown", () => {
   assert.equal(re.test("text/html,application/xhtml+xml,*/*;q=0.8"), false);
 });
 
+test("vercel.json sets immutable Cache-Control for fonts and edge caching for static images", () => {
+  const fontRule = cfg.headers.find((h) => h.source === "/fonts/(.*)");
+  assert.ok(fontRule, "missing /fonts/(.*) header rule");
+  assert.equal(
+    fontRule.headers.find((h) => h.key === "Cache-Control")?.value,
+    "public, max-age=31536000, immutable",
+  );
+
+  const imgRule = cfg.headers.find((h) => h.source === "/(.*)\\.(png|svg|jpg|ico)");
+  assert.ok(imgRule, "missing static image header rule");
+  assert.equal(
+    imgRule.headers.find((h) => h.key === "Cache-Control")?.value,
+    "public, max-age=86400, stale-while-revalidate=604800",
+  );
+
+  const imgRe = new RegExp("^" + imgRule.source + "$");
+  assert.equal(imgRe.test("/social.png"), true);
+  assert.equal(imgRe.test("/gitverse-favicon.png"), true);
+  assert.equal(imgRe.test("/notapng"), false);
+
+  const cbIdx = cfg.headers.findIndex((h) => h.source === "/auth/callback");
+  const cbSubIdx = cfg.headers.findIndex((h) => h.source === "/auth/callback/(.*)");
+  const imgIdx = cfg.headers.indexOf(imgRule);
+  assert.ok(cbIdx > imgIdx && cbSubIdx > imgIdx, "callback no-store rules must come after static asset rules");
+  for (const idx of [cbIdx, cbSubIdx]) {
+    assert.equal(
+      cfg.headers[idx].headers.find((h) => h.key === "Cache-Control")?.value,
+      "no-store",
+    );
+  }
+});
+
 test("X-Robots-Tag noindex applies to /api/*, /result, and /auth/callback* but not SEO pages", () => {
   const noindexSources = cfg.headers
     .filter((rule) => rule.headers.some((h) => h.key === "X-Robots-Tag" && h.value === "noindex"))

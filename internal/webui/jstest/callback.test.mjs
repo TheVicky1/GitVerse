@@ -32,11 +32,18 @@ function runCallback({
   },
 } = {}) {
   const elements = new Map();
-  elements.set("status", { id: "status", hidden: false });
+  elements.set("checking", { id: "checking", hidden: true });
   elements.set("result", {
     id: "result",
     hidden: false,
     innerHTML: "",
+    attrs: new Map(),
+    setAttribute(name, value) {
+      this.attrs.set(name, String(value));
+    },
+    getAttribute(name) {
+      return this.attrs.has(name) ? this.attrs.get(name) : null;
+    },
     querySelector(sel) {
       return sel === "[data-report]" && this.innerHTML.includes("data-report")
         ? { selector: sel }
@@ -120,7 +127,7 @@ function visibleErrors(elements) {
 test("callback.js: error=access_denied shows #error-denied and strips query params", () => {
   const env = runCallback({ search: "?error=access_denied&state=abc" });
   assert.deepEqual(env.replacedStates, [{ state: null, title: "", url: "/auth/callback/" }]);
-  assert.equal(env.elements.get("status").hidden, true);
+  assert.equal(env.elements.get("checking").hidden, true);
   assert.deepEqual(visibleErrors(env.elements), ["error-denied"]);
   assert.equal(env.fetchCalls.length, 0);
   assert.deepEqual(env.tracked, [{ event: "check_error", props: { reason: "denied" } }]);
@@ -128,7 +135,7 @@ test("callback.js: error=access_denied shows #error-denied and strips query para
 
 test("callback.js: other OAuth errors show #error-internal", () => {
   const env = runCallback({ search: "?error=redirect_uri_mismatch" });
-  assert.equal(env.elements.get("status").hidden, true);
+  assert.equal(env.elements.get("checking").hidden, true);
   assert.deepEqual(visibleErrors(env.elements), ["error-internal"]);
   assert.equal(env.fetchCalls.length, 0);
   assert.deepEqual(env.tracked, [{ event: "check_error", props: { reason: "internal" } }]);
@@ -137,7 +144,7 @@ test("callback.js: other OAuth errors show #error-internal", () => {
 test("callback.js: missing code or state shows #error-state", () => {
   for (const search of ["", "?code=onlycode", "?state=onlystate"]) {
     const env = runCallback({ search });
-    assert.equal(env.elements.get("status").hidden, true);
+    assert.equal(env.elements.get("checking").hidden, true);
     assert.deepEqual(visibleErrors(env.elements), ["error-state"]);
     assert.equal(env.fetchCalls.length, 0);
     assert.deepEqual(env.tracked, [{ event: "check_error", props: { reason: "state" } }]);
@@ -161,7 +168,7 @@ test("callback.js: POST /api/private failure with X-Error-Reason=exchange shows 
   assert.equal(env.fetchCalls[0].opts.credentials, "same-origin");
   assert.equal(env.fetchCalls[0].opts.body.get("code"), "gh_code");
   assert.equal(env.fetchCalls[0].opts.body.get("state"), "csrf_state");
-  assert.equal(env.elements.get("status").hidden, true);
+  assert.equal(env.elements.get("checking").hidden, true);
   assert.deepEqual(visibleErrors(env.elements), ["error-exchange"]);
   assert.deepEqual(env.tracked, [{ event: "check_error", props: { reason: "exchange" } }]);
 });
@@ -177,7 +184,7 @@ test("callback.js: POST /api/private 504 without header shows #error-timeout", a
       }),
   });
   await flushMicrotasks();
-  assert.equal(env.elements.get("status").hidden, true);
+  assert.equal(env.elements.get("checking").hidden, true);
   assert.deepEqual(visibleErrors(env.elements), ["error-timeout"]);
   assert.deepEqual(env.tracked, [{ event: "check_error", props: { reason: "timeout" } }]);
 });
@@ -202,7 +209,7 @@ test("callback.js: network failure during fetch or body read shows #error-networ
     fetchImpl: () => Promise.reject(new TypeError("Failed to fetch")),
   });
   await flushMicrotasks();
-  assert.equal(env1.elements.get("status").hidden, true);
+  assert.equal(env1.elements.get("checking").hidden, true);
   assert.deepEqual(visibleErrors(env1.elements), ["error-network"]);
 
   const env2 = runCallback({
@@ -235,7 +242,7 @@ test("callback.js: waits for DOMContentLoaded when loading and renders HTML on 2
   env.fireDOMContentLoaded();
   await flushMicrotasks();
   assert.equal(env.fetchCalls.length, 1);
-  assert.equal(env.elements.get("status").hidden, true);
+  assert.equal(env.elements.get("checking").hidden, true);
   assert.equal(env.elements.get("result").innerHTML, '<section data-report="1">Report</section>');
   assert.deepEqual(visibleErrors(env.elements), []);
   assert.deepEqual(env.tracked, [{ event: "signin_complete", props: undefined }]);

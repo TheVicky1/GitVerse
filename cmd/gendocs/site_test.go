@@ -616,3 +616,33 @@ func TestOpenSearchXMLAndLink(t *testing.T) {
 		t.Errorf("site/index.html missing %s", wantLink)
 	}
 }
+
+func TestSitePages_openGraphTypeAndLocale(t *testing.T) {
+	pages, err := sitePages()
+	if err != nil {
+		t.Fatal(err)
+	}
+	articles := 0
+	for path, b := range pages {
+		if !strings.HasSuffix(path, ".html") || !strings.Contains(string(b), `property="og:title"`) {
+			continue
+		}
+		slug, badge := strings.CutPrefix(path, "site/achievements/")
+		want := "website"
+		if path == "site/methodology/index.html" || badge && slug != "index.html" {
+			want = "article"
+			articles++
+		}
+		for _, tag := range []string{
+			`<meta property="og:type" content="` + want + `">`,
+			`<meta property="og:locale" content="en_US">`,
+		} {
+			if strings.Count(string(b), tag) != 1 {
+				t.Errorf("%s: want one %s", path, tag)
+			}
+		}
+	}
+	if want := len(catalog.Achievements) + 1; articles != want {
+		t.Errorf("%d article pages, want %d", articles, want)
+	}
+}

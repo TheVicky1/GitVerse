@@ -29,6 +29,7 @@ type Crumb struct{ Name, URL string }
 type Page struct {
 	Path, URL, Title, Description, Heading, Content string
 	Image, ImageAlt                                 string
+	OGType                                          string // og:type, "website" when empty
 	NoIndex, NoReferrer                             bool
 	Crumbs                                          []Crumb
 	JSONLD                                          []template.JS

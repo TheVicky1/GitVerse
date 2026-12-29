@@ -1,5 +1,6 @@
 ## [Unreleased]
 ### Added
+- **Result link previews:** Public result pages now summarize earned badges in their Open Graph title and description.
 - **CLI Enhancements:** Added `gitverse completion <bash|zsh|fish|powershell>`, `--badge <slug>` filter, `--markdown` table export, direct GitHub source URLs for public milestones (`--json` and text output), and offline `internal/cli/cli_test.go` validation coverage.
 - **SEO & Web Performance:** Added `site/site.webmanifest` + `theme-color`/`apple-touch-icon` metadata, `site/opensearch.xml` + layout autodiscovery link, `X-Robots-Tag: noindex` on `/api/*` and `/result`, immutable `Cache-Control` headers for `/fonts/*` and static image assets, `preconnect`/`dns-prefetch` hints for GitHub badge CDN, per-badge `og:image`/`twitter:image`, explicit `twitter:*` card tags, `ItemList` JSON-LD on `/achievements/`, `bricolage-grotesque.woff2` font preload, and `decoding="async"`/`fetchpriority="high"` image attributes.
 - **Accessibility & Testing:** Added Skip-to-Main-Content link, `role="status"` and `aria-live="polite"` announcements on check and callback pages, `callback.js` OAuth error state tests, `SearchAction` JSON-LD tests, `IsLogin` boundary tests, and `Standing()`/`IsAhead` boundary tests.

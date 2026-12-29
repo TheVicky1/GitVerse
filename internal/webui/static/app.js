@@ -187,8 +187,59 @@
     }, 3100);
   }
 
+  function initExploreFilters() {
+    var filters = document.getElementById("explore-filters");
+    var search = document.getElementById("explore-search");
+    var category = document.getElementById("explore-category");
+    var count = document.getElementById("explore-count");
+    if (!filters || !search || !category || !count) return;
+
+    function normalize(value) {
+      var text = value || "";
+      if (text.normalize) text = text.normalize("NFKC");
+      return text.toLowerCase().replace(/\s+/g, " ").trim();
+    }
+    var groups = Array.prototype.map.call(document.querySelectorAll("[data-explore-group]"), function (el) {
+      return {
+        el: el,
+        category: el.getAttribute("data-explore-group"),
+        badges: Array.prototype.map.call(el.querySelectorAll("[data-search]"), function (badge) {
+          return { el: badge, text: normalize(badge.getAttribute("data-search")) };
+        })
+      };
+    });
+    function update() {
+      var query = normalize(search.value);
+      var terms = query ? query.split(" ") : [];
+      var selected = category.value;
+      var shown = 0, total = 0;
+      groups.forEach(function (group) {
+        var groupShown = 0;
+        group.badges.forEach(function (badge) {
+          var visible = (!selected || selected === group.category) && terms.every(function (term) {
+            return badge.text.indexOf(term) !== -1;
+          });
+          badge.el.hidden = !visible;
+          total++;
+          if (visible) { shown++; groupShown++; }
+        });
+        group.el.hidden = groupShown === 0;
+      });
+      var message = shown === 0 ? "No achievements match your search and category." :
+        "Showing " + shown + " of " + total + " achievements.";
+      if (count.textContent !== message) count.textContent = message;
+    }
+    search.addEventListener("input", update);
+    search.addEventListener("search", update);
+    category.addEventListener("change", update);
+    if (window.addEventListener) window.addEventListener("pageshow", update);
+    update();
+    filters.hidden = false;
+  }
+
   function ready() {
     revealGitVerse();
+    initExploreFilters();
     var banner = document.getElementById("consent");
     var themeBtn = document.querySelector("[data-theme-toggle]");
     if (themeBtn) {

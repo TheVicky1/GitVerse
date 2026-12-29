@@ -2879,3 +2879,32 @@ body.privacy-page {
 #main-content {
   scroll-margin-top: 5rem;
 }
+
+/* Progressive search and category filters on the Explore page */
+.explore-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 12px 16px;
+  margin: 24px 0 32px;
+}
+.explore-filter-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.explore-filter-field label { color: var(--ink-2); font-size: .9rem; }
+.explore-filter-field input,
+.explore-filter-field select {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--ink-3);
+  border-radius: var(--radius-sm);
+}
+.explore-filter-field input:focus-visible,
+.explore-filter-field select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.explore-filter-count { grid-column: 1 / -1; color: var(--ink-2); font-size: .9rem; }
+.explore-group + .explore-group:not([hidden]) { margin-top: 56px; }
+.explore-group[hidden] + .explore-group { margin-top: 0; }
+@media (max-width: 640px) {
+  .explore-filters { grid-template-columns: minmax(0, 1fr); }
+}

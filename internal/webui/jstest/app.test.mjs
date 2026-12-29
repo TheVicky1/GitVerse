@@ -197,6 +197,7 @@ function loadApp(opts = {}) {
     search: opts.search,
   });
   vm.runInContext(APP_JS, ctx, { filename: "app.js" });
+  page.ctx = ctx;
   return page;
 }
 
@@ -467,4 +468,30 @@ test("app.js: star_click sends nothing without consent", () => {
   const { doc, starBtn } = loadApp({ gtag: (...args) => calls.push(args) });
   doc.click(starBtn);
   assert.equal(calls.length, 0);
+});
+
+test("app.js: copies the Markdown summary and the README snippet", async () => {
+  const { doc, ctx } = loadApp();
+  const written = [];
+  ctx.navigator.clipboard = { writeText: async (text) => { written.push(text); } };
+  const summary = '## Achievements\n\n- 日本語\n"quoted"';
+  const snippet = "[![GitHub](https://example.test/badge)](https://example.test/)";
+  const markdown = new FakeEl(doc, "button", { "data-copy-markdown": summary });
+  const readme = new FakeEl(doc, "button", { "data-copy-readme": snippet });
+  const empty = new FakeEl(doc, "button", { "data-copy-markdown": "" });
+  for (const [el, label] of [[markdown, "Copy as Markdown"], [readme, "Copy README snippet"], [empty, "Empty"]]) {
+    el.textContent = label;
+    doc.click(el);
+  }
+  await settle();
+  assert.deepEqual(written, [summary, snippet]);
+  assert.equal(markdown.textContent, "Copied");
+  assert.equal(readme.textContent, "Copied");
+  assert.equal(empty.textContent, "Empty");
+
+  markdown.textContent = "Copy as Markdown";
+  ctx.navigator.clipboard = { writeText: async () => { throw new Error("refused"); } };
+  doc.click(markdown);
+  await settle();
+  assert.equal(markdown.textContent, "Copy as Markdown");
 });

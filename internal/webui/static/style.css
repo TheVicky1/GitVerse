@@ -2879,3 +2879,6 @@ body.privacy-page {
 #main-content {
   scroll-margin-top: 5rem;
 }
+.result-readme { margin-top: 16px; }
+.result-readme summary { cursor: pointer; }
+.result-readme-code { white-space: pre-wrap; overflow-wrap: anywhere; }

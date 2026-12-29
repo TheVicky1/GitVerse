@@ -1149,7 +1149,10 @@ http.createServer(async (request, response) => {
       }
       return response.writeHead(404).end("Not found");
     }
-    response.writeHead(200, { "Content-Type": types[path.extname(file)] || "application/octet-stream" });
+    const contentType = path.basename(file) === "feed.xml"
+      ? "application/atom+xml; charset=utf-8"
+      : types[path.extname(file)] || "application/octet-stream";
+    response.writeHead(200, { "Content-Type": contentType });
     response.end(data);
   });
 }).listen(port, "127.0.0.1", () => console.log(`GitVerse preview: http://localhost:${port}`));

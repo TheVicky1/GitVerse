@@ -17,8 +17,10 @@ This directory contains in-depth architectural specifications, development proce
 * [**Open Issues Catalog (25 Open)**](GITHUB_BEGINNER_ISSUES.md) — Live breakdown of open issues across Docs, SEO, WebUI, Go CLI, and Testing.
 * [**Static Site & Portfolio Integration Guide**](guides/PORTFOLIO_INTEGRATION_GUIDE.md) — Embed GitVerse achievements on HTML, React, Next.js and Astro portfolios.
 * [**Windows Setup Guide**](CONTRIBUTING-WINDOWS.md) — Environment configuration, PowerShell commands, and tips for Windows developers.
+* [**Windows Installation Guide**](setup/WINDOWS_POWERSHELL_INSTALLATION.md) — Install the GitVerse CLI on Windows with Go or a pre-built binary, configure PATH, and fix PowerShell output.
 * [**Git Workflow**](GIT_WORKFLOW.md) — Conventional Commits, branch naming conventions, and pull request guidelines.
 * [**Development Guide**](DEVELOPMENT.md) & [**Local Toolchain Guide**](guides/LOCAL_TOOLCHAIN_GUIDE.md) — Local preview server, Makefile targets, verify-all scripts, CLI compilation, and code structure.
+* [**Local Development Server Guide**](setup/LOCAL_DEV_SERVER_GUIDE.md) — Running cmd/devserver on port 8787 with .env.local OAuth settings, plus the port 5173 Node preview server.
 
 ### 🏗️ Architecture & Engineering
 * [**System Architecture**](ARCHITECTURE.md) — Dual-Engine architecture (Go CLI + Vercel Web), in-memory execution, and caching.
@@ -28,6 +30,7 @@ This directory contains in-depth architectural specifications, development proce
 * [**Design System Specification**](DESIGN_SYSTEM.md) — Space Aurora luxury dark mode tokens, typography scale, and components.
 * [**Security Architecture**](SECURITY.md) & [**OAuth PKCE Flow Guide**](auth/GITHUB_OAUTH_PKCE_GUIDE.md) — Zero-retention model, ephemeral OAuth token handling, and immediate revocation.
 * [**Technical SEO, Structured Data & Search Indexing Guide**](guides/TECHNICAL_SEO_GUIDE.md) - Static generation, crawl control, JSON-LD structured data and SEO verification.
+* [**Finishing Touch Guide**](guides/FINISHING_TOUCH_GUIDE.md) — Finishing Touch tiers (1 · 4 · 16 · 32), UI quality PR handbook and how GitVerse tracks the official-only badge.
 
 ### 🚀 Operations & Quality Assurance
 * [**Testing Strategy**](TESTING.md) & [**Canary & Fixtures Guide**](guides/CANARY_AND_FIXTURES_GUIDE.md) — Weekly canary test suites, unit testing, and gzipped HTML fixtures.

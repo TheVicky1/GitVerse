@@ -16,7 +16,7 @@ We celebrate every developer, designer, documentarian, and tester who has helped
 
 <!-- contributors:start -->
 * [@TheVicky1](https://github.com/TheVicky1) (399 contributions)
-* [@github-actions[bot]](https://github.com/apps/github-actions) (40 contributions)
+* [@github-actions[bot]](https://github.com/apps/github-actions) (42 contributions)
 * [@mamoun123121314](https://github.com/mamoun123121314) (11 contributions)
 * [@dependabot[bot]](https://github.com/apps/dependabot) (8 contributions)
 * [@kartikbhai23](https://github.com/kartikbhai23) (8 contributions)
@@ -28,6 +28,7 @@ We celebrate every developer, designer, documentarian, and tester who has helped
 * [@CodedStars-hub](https://github.com/CodedStars-hub) (2 contributions)
 * [@flaviomartil](https://github.com/flaviomartil) (2 contributions)
 * [@loaff123](https://github.com/loaff123) (2 contributions)
+* [@nourddinak](https://github.com/nourddinak) (2 contributions)
 * [@alphan3231](https://github.com/alphan3231) (1 contribution)
 * [@AS0790](https://github.com/AS0790) (1 contribution)
 * [@DevByPurva](https://github.com/DevByPurva) (1 contribution)

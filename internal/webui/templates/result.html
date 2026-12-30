@@ -66,9 +66,18 @@
     {{template "star-banner" "result"}}
     <div class="actions">
       {{if .Private}}<a href="/auth/login" data-signin class="btn">Refresh</a>
-      {{else}}<button type="button" class="btn" data-share>Copy share link</button>{{end}}
+      {{else}}<button type="button" class="btn" data-share>Copy share link</button>
+      <button type="button" class="btn" data-copy-markdown="{{.MarkdownSummary}}">Copy as Markdown</button>{{end}}
       <a href="/check/" class="btn primary">Check another profile</a>
     </div>
+    {{- if not .Private }}
+    <details class="result-readme">
+      <summary>Profile README badge</summary>
+      <p class="meta">Paste this Markdown into your profile README.</p>
+      <pre class="result-readme-code"><code>{{.ReadmeSnippet}}</code></pre>
+      <button type="button" class="btn small" data-copy-readme="{{.ReadmeSnippet}}">Copy README snippet</button>
+    </details>
+    {{- end}}
     <p class="meta result-meta">
       <strong>official</strong> = read from GitHub's own pages ·
       <strong>calibrated</strong> = matched against named milestones ·

@@ -200,7 +200,7 @@
     if (consent === "granted") loadGA();
     else if (consent === null && banner) banner.hidden = false;
     document.addEventListener("click", function (e) {
-      var t = e.target.closest("[data-consent],[data-consent-reset],[data-signin],[data-share],[data-copy],[data-theme-toggle],[data-menu],[data-star]");
+      var t = e.target.closest("[data-consent],[data-consent-reset],[data-signin],[data-share],[data-copy],[data-copy-markdown],[data-copy-readme],[data-theme-toggle],[data-menu],[data-star]");
       if (!t) return;
       if (t.dataset.consent) {
         consent = t.dataset.consent;
@@ -237,6 +237,9 @@
         } else if (nav) nav.removeAttribute("data-open");
       } else if (t.dataset.star) {
         track("star_click", { place: t.dataset.star });
+      } else if (t.hasAttribute("data-copy-markdown") || t.hasAttribute("data-copy-readme")) {
+        var copied = t.hasAttribute("data-copy-markdown") ? t.dataset.copyMarkdown : t.dataset.copyReadme;
+        if (copied) copy(copied, function () { t.textContent = "Copied"; });
       } else if (t.dataset.copy) {
         copy(t.dataset.copy, function () { t.textContent = "Copied"; track("cli_copy"); });
       }

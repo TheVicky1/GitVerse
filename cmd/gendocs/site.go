@@ -310,7 +310,7 @@ func sitePages() (map[string][]byte, error) {
 					"url": webui.SiteURL, "downloadUrl": webui.RepoURL + "/releases", "codeRepository": webui.RepoURL,
 					"license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true,
 					"offers": map[string]interface{}{"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-					"author":              map[string]interface{}{"@type": "Person", "name": "Vicky Patel", "url": "https://github.com/TheVicky1"},
+					"author": map[string]interface{}{"@type": "Person", "name": "Vicky Patel", "url": "https://github.com/TheVicky1"},
 				}),
 				websiteLD(),
 				organizationLD(),

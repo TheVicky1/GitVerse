@@ -195,4 +195,3 @@ go run ./cmd/gendocs -check
 - [GitHub OAuth App & PKCE Flow Guide](../auth/GITHUB_OAUTH_PKCE_GUIDE.md)
 - [Content-Negotiated Markdown (`Accept: text/markdown`)](MARKDOWN_CONTENT_NEGOTIATION.md)
 - [Vercel Self-Hosting & Environment Variables Guide](../deploy/VERCEL_DEPLOYMENT_GUIDE.md)
-- [Static Site Generator (`cmd/gendocs`) & Golden Tests Guide](GENDOCS_ARCHITECTURE_GUIDE.md)

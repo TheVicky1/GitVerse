@@ -646,3 +646,19 @@ func TestSitePages_openGraphTypeAndLocale(t *testing.T) {
 		t.Errorf("%d article pages, want %d", articles, want)
 	}
 }
+
+func TestRobotsTxt_rulesAndSitemap(t *testing.T) {
+	robots := robotsTxt()
+	for _, want := range []string{
+		"Disallow: /auth/",
+		"Disallow: /api/",
+		"Disallow: /result",
+		"User-agent: GPTBot\nAllow: /",
+		"User-agent: ClaudeBot\nAllow: /",
+		"Sitemap: " + webui.SiteURL + "sitemap.xml",
+	} {
+		if !strings.Contains(robots, want) {
+			t.Errorf("robots.txt missing %q; got:\n%s", want, robots)
+		}
+	}
+}

@@ -17,6 +17,7 @@
 * [CLI Terminal Output & Flags](guides/CLI_OUTPUT_AND_FLAGS.md)
 * [GitHub CLI (`gh`) Integration](guides/GITHUB_CLI_INTEGRATION.md)
 * [GitHub Actions & Cron Badge Tracking](guides/GITHUB_ACTIONS_BADGE_AUTOMATION.md)
+* [Technical SEO, Structured Data & Search Indexing Guide](guides/TECHNICAL_SEO_GUIDE.md)
 * [Content-Negotiated Markdown (`Accept: text/markdown`)](guides/MARKDOWN_CONTENT_NEGOTIATION.md)
 * [Profile Highlights Guide](guides/PROFILE_HIGHLIGHTS_GUIDE.md)
 * [Profile README Embeds](guides/PROFILE_README_EMBEDS.md)

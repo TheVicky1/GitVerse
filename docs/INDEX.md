@@ -16,6 +16,7 @@
 ## CLI, Web & Automation Guides
 * [CLI Reference](CLI_REFERENCE.md)
 * [CLI Terminal Output & Flags](guides/CLI_OUTPUT_AND_FLAGS.md)
+* [CLI JSON Output & `jq` Automation Recipes](guides/CLI_JSON_RECIPES.md)
 * [Shell Completions Guide](guides/SHELL_COMPLETIONS_GUIDE.md)
 * [GitHub CLI (`gh`) Integration](guides/GITHUB_CLI_INTEGRATION.md)
 * [GitHub Actions & Cron Badge Tracking](guides/GITHUB_ACTIONS_BADGE_AUTOMATION.md)

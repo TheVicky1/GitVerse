@@ -10,6 +10,7 @@ This directory contains in-depth architectural specifications, development proce
 
 * [**Complete Technical Index**](INDEX.md) — Complete directory of all 55+ technical, playbook, and contributor guides.
 * [**CLI Reference**](CLI_REFERENCE.md) — Flags (`--badge`, `--all`, `--json`, `--markdown`, `--no-color`, `--version`) and shell completions.
+* [**CLI JSON Output & jq Recipes**](guides/CLI_JSON_RECIPES.md) — The `gitverse --json` schema plus copy-pasteable `jq` recipes for earned tiers, next-tier deltas, provenance filters and milestone URLs.
 * [**Docker Container Guide**](DOCKER.md) & [**Docker Self-Hosting Quickstart**](guides/DOCKER_SELF_HOSTING_GUIDE.md) — Container build, Compose, and environment setup.
 
 ### 🌟 Getting Started & Contributing

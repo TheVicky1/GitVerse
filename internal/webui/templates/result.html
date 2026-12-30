@@ -3,7 +3,7 @@
 
   {{/* ── Profile header ── */}}
   <div class="result-hero">
-    <img class="result-avatar" src="{{.Avatar}}" width="80" height="80" alt="@{{.User}} GitHub avatar">
+    <img class="result-avatar" src="{{.Avatar}}" width="80" height="80" alt="@{{.User}} GitHub avatar" decoding="async">
     <div class="result-hero-info">
       <div class="hero-eyebrow">GitHub Profile</div>
       {{if .Standalone}}<h1 class="result-user">@{{.User}}</h1>{{else}}<h2 class="result-user">@{{.User}}</h2>{{end}}
@@ -96,7 +96,7 @@
 {{define "card"}}
 <details class="badge-card{{if .Locked}} locked{{end}}" data-badge="{{.Slug}}">
   <summary>
-    {{if .Image}}<img class="badge-img" src="{{.Image}}" width="96" height="96" alt="{{.ImageAlt}}" loading="lazy">{{else}}<span class="badge-img placeholder" aria-hidden="true">{{.Initials}}</span>{{end}}
+    {{if .Image}}<img class="badge-img" src="{{.Image}}" width="96" height="96" alt="{{.ImageAlt}}" loading="lazy" decoding="async">{{else}}<span class="badge-img placeholder" aria-hidden="true">{{.Initials}}</span>{{end}}
     <span class="badge-name">{{.Name}}{{if .TierLabel}} <span class="tier-pill tier-{{if eq .Tier 4}}gold{{else if eq .Tier 3}}silver{{else if eq .Tier 2}}bronze{{else}}default{{end}}">{{.TierLabel}}</span>{{end}}</span>
     {{with .Progress}}<progress value="{{.Value}}" max="{{.Max}}" aria-label="{{.Label}}">{{.Value}} of {{.Max}}</progress>{{else}}<div class="badge-progress-placeholder" aria-hidden="true"></div>{{end}}
     <span class="badge-line">{{.Line}}</span>

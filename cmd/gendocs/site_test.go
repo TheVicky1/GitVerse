@@ -577,6 +577,55 @@ func TestSitePages_homeWebSiteSearchActionJSONLD(t *testing.T) {
 	}
 }
 
+func TestSitePages_homeSpeakableJSONLD(t *testing.T) {
+	pages, err := sitePages()
+	if err != nil {
+		t.Fatal(err)
+	}
+	home := string(pages["site/index.html"])
+	scriptRe := regexp.MustCompile(`(?s)<script type="application/ld\+json">(.*?)</script>`)
+	var page struct {
+		Context     string `json:"@context"`
+		Type        string `json:"@type"`
+		Name        string `json:"name"`
+		Description string `json:"description"`
+		URL         string `json:"url"`
+		Speakable   struct {
+			Type        string   `json:"@type"`
+			CSSSelector []string `json:"cssSelector"`
+		} `json:"speakable"`
+	}
+	found := false
+	for _, m := range scriptRe.FindAllStringSubmatch(home, -1) {
+		var probe struct {
+			Type string `json:"@type"`
+		}
+		if err := json.Unmarshal([]byte(m[1]), &probe); err != nil {
+			t.Fatalf("invalid JSON-LD on homepage: %v", err)
+		}
+		if probe.Type == "WebPage" {
+			if err := json.Unmarshal([]byte(m[1]), &page); err != nil {
+				t.Fatalf("invalid WebPage JSON-LD: %v", err)
+			}
+			found = true
+			break
+		}
+	}
+	if !found {
+		t.Fatal("homepage has no WebPage JSON-LD")
+	}
+	if page.Context != "https://schema.org" || page.URL != webui.SiteURL || page.Name == "" || page.Description == "" {
+		t.Errorf("unexpected WebPage metadata: %+v", page)
+	}
+	if page.Speakable.Type != "SpeakableSpecification" || len(page.Speakable.CSSSelector) != 2 ||
+		page.Speakable.CSSSelector[0] != "h1" || page.Speakable.CSSSelector[1] != ".lede" {
+		t.Errorf("unexpected speakable: %+v", page.Speakable)
+	}
+	if !strings.Contains(home, "<h1>") || !strings.Contains(home, `class="lede"`) {
+		t.Error("homepage hero is missing the h1 or .lede target of speakable")
+	}
+}
+
 func TestOpenSearchXMLAndLink(t *testing.T) {
 	raw := []byte(openSearchXML())
 	var doc struct {

@@ -123,6 +123,11 @@ func generate() (map[string][]byte, error) {
 	}
 	files["site/site.webmanifest"] = manifest
 	files["site/opensearch.xml"] = []byte(openSearchXML())
+	feed, err := atomFeed()
+	if err != nil {
+		return nil, err
+	}
+	files["site/feed.xml"] = feed
 	files["site/llms.txt"] = []byte(llmsTxt())
 	files["site/llms-full.txt"] = []byte(llmsFull())
 	for path, body := range markdownPages() {
@@ -416,6 +421,7 @@ func llmsTxt() string {
 	}
 	b.WriteString("\n## Optional\n\n")
 	b.WriteString("- [achievements.json](" + webui.SiteURL + "achievements.json): the catalog as JSON\n")
+	b.WriteString("- [feed.xml](" + webui.SiteURL + "feed.xml): the catalog as an Atom 1.0 feed\n")
 	b.WriteString("- [llms-full.txt](" + webui.SiteURL + "llms-full.txt): every page as plain text\n")
 	return b.String()
 }

@@ -15,6 +15,8 @@
   <meta name="robots" content="noindex">
   {{else}}
   <link rel="canonical" href="{{.P.URL}}">
+  <link rel="alternate" hreflang="en" href="{{.P.URL}}">
+  <link rel="alternate" hreflang="x-default" href="{{.P.URL}}">
   {{end}}
   <meta name="color-scheme" content="dark">
   <meta property="og:type" content="{{if .P.OGType}}{{.P.OGType}}{{else}}website{{end}}">

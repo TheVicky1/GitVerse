@@ -29,6 +29,8 @@ type Crumb struct{ Name, URL string }
 type Page struct {
 	Path, URL, Title, Description, Heading, Content string
 	Image, ImageAlt                                 string
+	OGTitle, OGDescription                          string // sharing text; empty means use Title and Description
+	OGType                                          string // og:type, "website" when empty
 	NoIndex, NoReferrer                             bool
 	Crumbs                                          []Crumb
 	JSONLD                                          []template.JS

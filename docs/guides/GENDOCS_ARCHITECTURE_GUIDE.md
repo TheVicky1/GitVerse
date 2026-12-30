@@ -118,7 +118,6 @@ The rest of the `web` package (`handlers_test.go`, `headers_test.go`, `markdown_
 ## 6. Related guides
 
 - [Technical SEO, Structured Data & Search Indexing Guide](TECHNICAL_SEO_GUIDE.md)
-- [Atom Feed (`feed.xml`) & OpenSearch Integration Guide](FEED_AND_OPENSEARCH_GUIDE.md)
 - [Content-Negotiated Markdown (`Accept: text/markdown`)](MARKDOWN_CONTENT_NEGOTIATION.md)
 - [Adding New Achievements to `internal/catalog`](../architecture/ADDING_NEW_ACHIEVEMENTS.md)
 - [WebUI JavaScript Testing Guide](WEBUI_TESTING_GUIDE.md)

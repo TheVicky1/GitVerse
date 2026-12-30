@@ -27,6 +27,7 @@
 * [Galaxy Brain Guide](guides/GALAXY_BRAIN_GUIDE.md)
 * [Pair Extraordinaire Guide](guides/PAIR_EXTRAORDINAIRE_GUIDE.md)
 * [Public Sponsor Guide](guides/PUBLIC_SPONSOR_GUIDE.md)
+* [Finishing Touch Guide](guides/FINISHING_TOUCH_GUIDE.md)
 * [Retired, Disabled & Staff Badges Archive](guides/RETIRED_AND_DISABLED_BADGES.md)
 
 ## Deployment, Infrastructure & Security

@@ -27,6 +27,7 @@ This directory contains in-depth architectural specifications, development proce
 * [**Design System Specification**](DESIGN_SYSTEM.md) — Space Aurora luxury dark mode tokens, typography scale, and components.
 * [**Security Architecture**](SECURITY.md) & [**OAuth PKCE Flow Guide**](auth/GITHUB_OAUTH_PKCE_GUIDE.md) — Zero-retention model, ephemeral OAuth token handling, and immediate revocation.
 * [**Technical SEO, Structured Data & Search Indexing Guide**](guides/TECHNICAL_SEO_GUIDE.md) - Static generation, crawl control, JSON-LD structured data and SEO verification.
+* [**Finishing Touch Guide**](guides/FINISHING_TOUCH_GUIDE.md) — Finishing Touch tiers (1 · 4 · 16 · 32), UI quality PR handbook and how GitVerse tracks the official-only badge.
 
 ### 🚀 Operations & Quality Assurance
 * [**Testing Strategy**](TESTING.md) & [**Canary & Fixtures Guide**](guides/CANARY_AND_FIXTURES_GUIDE.md) — Weekly canary test suites, unit testing, and gzipped HTML fixtures.

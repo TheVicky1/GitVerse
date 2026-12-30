@@ -192,6 +192,7 @@
     var search = document.getElementById("explore-search");
     var category = document.getElementById("explore-category");
     var count = document.getElementById("explore-count");
+    var clear = document.getElementById("explore-clear");
     if (!filters || !search || !category || !count) return;
 
     function normalize(value) {
@@ -228,9 +229,22 @@
       var message = shown === 0 ? "No achievements match your search and category." :
         "Showing " + shown + " of " + total + " achievements.";
       if (count.textContent !== message) count.textContent = message;
+      if (clear) clear.hidden = !(query || selected);
     }
+    function clearFilters() {
+      search.value = "";
+      category.value = "";
+      update();
+      if (search.focus) search.focus();
+    }
+    if (clear) clear.addEventListener("click", clearFilters);
     search.addEventListener("input", update);
     search.addEventListener("search", update);
+    search.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      if (e.preventDefault) e.preventDefault();
+      clearFilters();
+    });
     category.addEventListener("change", update);
     if (window.addEventListener) window.addEventListener("pageshow", update);
     update();

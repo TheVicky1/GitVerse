@@ -17,7 +17,8 @@
   <link rel="canonical" href="{{.P.URL}}">
   {{end}}
   <meta name="color-scheme" content="dark">
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="{{if .P.OGType}}{{.P.OGType}}{{else}}website{{end}}">
+  <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="GitVerse">
   <meta property="og:title" content="{{.P.Title}}">
   <meta property="og:description" content="{{.P.Description}}">

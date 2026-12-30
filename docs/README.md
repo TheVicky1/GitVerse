@@ -26,6 +26,7 @@ This directory contains in-depth architectural specifications, development proce
 * [**Reverse-Calibration & Provenance Model**](guides/REVERSE_CALIBRATION_AND_PROVENANCE.md) — Deep dive into Pull Shark, Starstruck, and Galaxy Brain calibration.
 * [**Design System Specification**](DESIGN_SYSTEM.md) — Space Aurora luxury dark mode tokens, typography scale, and components.
 * [**Security Architecture**](SECURITY.md) & [**OAuth PKCE Flow Guide**](auth/GITHUB_OAUTH_PKCE_GUIDE.md) — Zero-retention model, ephemeral OAuth token handling, and immediate revocation.
+* [**Technical SEO, Structured Data & Search Indexing Guide**](guides/TECHNICAL_SEO_GUIDE.md) - Static generation, crawl control, JSON-LD structured data and SEO verification.
 
 ### 🚀 Operations & Quality Assurance
 * [**Testing Strategy**](TESTING.md) & [**Canary & Fixtures Guide**](guides/CANARY_AND_FIXTURES_GUIDE.md) — Weekly canary test suites, unit testing, and gzipped HTML fixtures.

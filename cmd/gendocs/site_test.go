@@ -724,3 +724,49 @@ func TestAtomFeedEscapingAndEmptyCatalog(t *testing.T) {
 		t.Errorf("unexpected empty feed: %+v", doc)
 	}
 }
+
+func TestSitePages_openGraphTypeAndLocale(t *testing.T) {
+	pages, err := sitePages()
+	if err != nil {
+		t.Fatal(err)
+	}
+	articles := 0
+	for path, b := range pages {
+		if !strings.HasSuffix(path, ".html") || !strings.Contains(string(b), `property="og:title"`) {
+			continue
+		}
+		slug, badge := strings.CutPrefix(path, "site/achievements/")
+		want := "website"
+		if path == "site/methodology/index.html" || badge && slug != "index.html" {
+			want = "article"
+			articles++
+		}
+		for _, tag := range []string{
+			`<meta property="og:type" content="` + want + `">`,
+			`<meta property="og:locale" content="en_US">`,
+		} {
+			if strings.Count(string(b), tag) != 1 {
+				t.Errorf("%s: want one %s", path, tag)
+			}
+		}
+	}
+	if want := len(catalog.Achievements) + 1; articles != want {
+		t.Errorf("%d article pages, want %d", articles, want)
+	}
+}
+
+func TestRobotsTxt_rulesAndSitemap(t *testing.T) {
+	robots := robotsTxt()
+	for _, want := range []string{
+		"Disallow: /auth/",
+		"Disallow: /api/",
+		"Disallow: /result",
+		"User-agent: GPTBot\nAllow: /",
+		"User-agent: ClaudeBot\nAllow: /",
+		"Sitemap: " + webui.SiteURL + "sitemap.xml",
+	} {
+		if !strings.Contains(robots, want) {
+			t.Errorf("robots.txt missing %q; got:\n%s", want, robots)
+		}
+	}
+}

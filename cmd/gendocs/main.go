@@ -355,6 +355,7 @@ func robotsTxt() string {
 		"Allow: /",
 		"Disallow: /auth/",
 		"Disallow: /api/",
+		"Disallow: /result",
 		"",
 		"# AI Search & LLM Crawlers (Permitted for Search Indexing & Citations)",
 		"User-agent: GPTBot",

@@ -2,6 +2,7 @@
 
 ## Core & Architecture
 * [Architecture](ARCHITECTURE.md)
+* [Adding New Achievements to `internal/catalog`](architecture/ADDING_NEW_ACHIEVEMENTS.md)
 * [Data Model & Provenance](DATA_MODEL.md)
 * [Reverse-Calibration & Provenance Model](guides/REVERSE_CALIBRATION_AND_PROVENANCE.md)
 * [Feature Inventory](FEATURES.md)
@@ -19,6 +20,7 @@
 * [GitHub CLI (`gh`) Integration](guides/GITHUB_CLI_INTEGRATION.md)
 * [GitHub Actions & Cron Badge Tracking](guides/GITHUB_ACTIONS_BADGE_AUTOMATION.md)
 * [Technical SEO, Structured Data & Search Indexing Guide](guides/TECHNICAL_SEO_GUIDE.md)
+* [LLMs.txt & Generative Search Optimization (GEO/AEO)](ai/LLMS_TXT_AND_GEO_GUIDE.md)
 * [Content-Negotiated Markdown (`Accept: text/markdown`)](guides/MARKDOWN_CONTENT_NEGOTIATION.md)
 * [Profile Highlights Guide](guides/PROFILE_HIGHLIGHTS_GUIDE.md)
 * [Profile README Embeds](guides/PROFILE_README_EMBEDS.md)
@@ -26,13 +28,17 @@
 * [Rate Limit & Header Cookbook](guides/RATE_LIMIT_COOKBOOK.md)
 
 ## Achievement Playbooks
+* [Pull Shark Guide](guides/PULL_SHARK_GUIDE.md)
+* [Starstruck Guide](guides/STARSTRUCK_GUIDE.md)
 * [Galaxy Brain Guide](guides/GALAXY_BRAIN_GUIDE.md)
 * [Pair Extraordinaire Guide](guides/PAIR_EXTRAORDINAIRE_GUIDE.md)
+* [Quickdraw & YOLO Guide](guides/QUICKDRAW_AND_YOLO_GUIDE.md)
 * [Public Sponsor Guide](guides/PUBLIC_SPONSOR_GUIDE.md)
 * [Finishing Touch Guide](guides/FINISHING_TOUCH_GUIDE.md)
 * [Retired, Disabled & Staff Badges Archive](guides/RETIRED_AND_DISABLED_BADGES.md)
 
 ## Deployment, Infrastructure & Security
+* [Vercel Self-Hosting & Environment Variables Guide](deploy/VERCEL_DEPLOYMENT_GUIDE.md)
 * [Docker Containerization](DOCKER.md)
 * [Docker Self-Hosting Quickstart](guides/DOCKER_SELF_HOSTING_GUIDE.md)
 * [Kubernetes](KUBERNETES.md)
@@ -62,8 +68,10 @@
 * [Beginner's Contribution Guide](CONTRIBUTING-BEGINNERS.md)
 * [Windows Setup Guide](CONTRIBUTING-WINDOWS.md)
 * [Windows Installation Guide (Go, Binary & PowerShell)](setup/WINDOWS_POWERSHELL_INSTALLATION.md)
+* [macOS & Linux Installation Guide](setup/MACOS_LINUX_INSTALLATION.md)
 * [VS Code Setup Guide](setup/VSCODE_SETUP_GUIDE.md)
 * [Open Issues & Good First Issues Catalog](GITHUB_BEGINNER_ISSUES.md)
+* [Open Source Etiquette & PR Guidelines](OPEN_SOURCE_ETIQUETTE.md)
 * [Git & GitHub Cheatsheet](GIT_CHEATSHEET.md)
 * [Git Workflow](GIT_WORKFLOW.md)
 * [Conventional Commits Guide](community/CONVENTIONAL_COMMITS_GUIDE.md)
@@ -71,6 +79,7 @@
 * [Internationalization](CONTRIBUTING_TRANSLATIONS.md)
 * [Developer Glossary](GLOSSARY.md)
 * [FAQ](FAQ.md)
+* [Achievements FAQ & Troubleshooting](ACHIEVEMENTS_FAQ.md)
 * [Community](COMMUNITY.md)
 * [Governance](GOVERNANCE.md)
 * [Maintainers](MAINTAINERS.md)

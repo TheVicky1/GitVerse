@@ -14,10 +14,10 @@ This directory contains in-depth architectural specifications, development proce
 
 ### 🌟 Getting Started & Contributing
 * [**Beginner's Contribution Guide**](CONTRIBUTING-BEGINNERS.md) — Step-by-step zero-to-PR walkthrough for first-time open-source contributors.
-* [**Open Issues Catalog (25 Open)**](GITHUB_BEGINNER_ISSUES.md) — Live breakdown of open issues across Docs, SEO, WebUI, Go CLI, and Testing.
+* [**Open Issues Catalog (23 Open)**](GITHUB_BEGINNER_ISSUES.md) — Live breakdown of open issues across Docs, SEO, WebUI, Go CLI, and Testing.
 * [**Static Site & Portfolio Integration Guide**](guides/PORTFOLIO_INTEGRATION_GUIDE.md) — Embed GitVerse achievements on HTML, React, Next.js and Astro portfolios.
 * [**Windows Setup Guide**](CONTRIBUTING-WINDOWS.md) — Environment configuration, PowerShell commands, and tips for Windows developers.
-* [**Windows Installation Guide**](setup/WINDOWS_POWERSHELL_INSTALLATION.md) — Install the GitVerse CLI on Windows with Go or a pre-built binary, configure PATH, and fix PowerShell output.
+* [**Windows Installation Guide**](setup/WINDOWS_POWERSHELL_INSTALLATION.md) & [**macOS/Linux Installation Guide**](setup/MACOS_LINUX_INSTALLATION.md) — Install the GitVerse CLI with Go or pre-built release binaries and configure PATH.
 * [**Git Workflow**](GIT_WORKFLOW.md) — Conventional Commits, branch naming conventions, and pull request guidelines.
 * [**Shell Completions Guide**](guides/SHELL_COMPLETIONS_GUIDE.md) — Installing and troubleshooting `gitverse completion` for Bash, Zsh, Fish, and PowerShell.
 * [**Development Guide**](DEVELOPMENT.md) & [**Local Toolchain Guide**](guides/LOCAL_TOOLCHAIN_GUIDE.md) — Local preview server, Makefile targets, verify-all scripts, CLI compilation, and code structure.

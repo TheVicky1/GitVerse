@@ -3,6 +3,7 @@
 ## Core & Architecture
 * [Architecture](ARCHITECTURE.md)
 * [Adding New Achievements to `internal/catalog`](architecture/ADDING_NEW_ACHIEVEMENTS.md)
+* [Static Site Generator (`cmd/gendocs`) & Golden Tests Guide](guides/GENDOCS_ARCHITECTURE_GUIDE.md)
 * [Data Model & Provenance](DATA_MODEL.md)
 * [Reverse-Calibration & Provenance Model](guides/REVERSE_CALIBRATION_AND_PROVENANCE.md)
 * [Feature Inventory](FEATURES.md)

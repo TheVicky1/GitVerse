@@ -209,6 +209,30 @@
         })
       };
     });
+    function readFiltersFromUrl() {
+      var params;
+      try {
+        params = new URLSearchParams(window.location.search || "");
+      } catch (e) { return; }
+      var query = params.get("q");
+      if (query) search.value = query;
+      var wanted = params.get("category") || "";
+      if (!wanted) return;
+      for (var i = 0; i < groups.length; i++) {
+        if (groups[i].category === wanted) { category.value = wanted; return; }
+      }
+    }
+    function syncUrl() {
+      if (!window.history || !window.history.replaceState) return;
+      var params = new URLSearchParams();
+      var query = search.value.trim();
+      if (query) params.set("q", query);
+      if (category.value) params.set("category", category.value);
+      var qs = params.toString();
+      var url = window.location.pathname + (qs ? "?" + qs : "") + (window.location.hash || "");
+      var current = window.location.pathname + (window.location.search || "") + (window.location.hash || "");
+      if (current !== url) window.history.replaceState(null, "", url);
+    }
     function update() {
       var query = normalize(search.value);
       var terms = query ? query.split(" ") : [];
@@ -230,6 +254,7 @@
         "Showing " + shown + " of " + total + " achievements.";
       if (count.textContent !== message) count.textContent = message;
       if (clear) clear.hidden = !(query || selected);
+      syncUrl();
     }
     function clearFilters() {
       search.value = "";
@@ -237,6 +262,7 @@
       update();
       if (search.focus) search.focus();
     }
+    readFiltersFromUrl();
     if (clear) clear.addEventListener("click", clearFilters);
     search.addEventListener("input", update);
     search.addEventListener("search", update);

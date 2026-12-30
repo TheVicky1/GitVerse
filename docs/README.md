@@ -22,6 +22,7 @@ This directory contains in-depth architectural specifications, development proce
 * [**Shell Completions Guide**](guides/SHELL_COMPLETIONS_GUIDE.md) — Installing and troubleshooting `gitverse completion` for Bash, Zsh, Fish, and PowerShell.
 * [**Development Guide**](DEVELOPMENT.md) & [**Local Toolchain Guide**](guides/LOCAL_TOOLCHAIN_GUIDE.md) — Local preview server, Makefile targets, verify-all scripts, CLI compilation, and code structure.
 * [**Local Development Server Guide**](setup/LOCAL_DEV_SERVER_GUIDE.md) — Running cmd/devserver on port 8787 with .env.local OAuth settings, plus the port 5173 Node preview server.
+* [**Web API & Serverless Endpoints Guide**](guides/WEB_API_ENDPOINTS_GUIDE.md) — Routes, rewrites, Markdown route, headers, caching and devserver parity for `api/result`, `api/login`, `api/private`, `api/stars` and `api/markdown`.
 
 ### 🏗️ Architecture & Engineering
 * [**System Architecture**](ARCHITECTURE.md) — Dual-Engine architecture (Go CLI + Vercel Web), in-memory execution, and caching.

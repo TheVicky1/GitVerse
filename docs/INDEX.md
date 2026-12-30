@@ -22,6 +22,7 @@
 * [Technical SEO, Structured Data & Search Indexing Guide](guides/TECHNICAL_SEO_GUIDE.md)
 * [LLMs.txt & Generative Search Optimization (GEO/AEO)](ai/LLMS_TXT_AND_GEO_GUIDE.md)
 * [Content-Negotiated Markdown (`Accept: text/markdown`)](guides/MARKDOWN_CONTENT_NEGOTIATION.md)
+* [Web API & Serverless Endpoints Guide](guides/WEB_API_ENDPOINTS_GUIDE.md)
 * [Profile Highlights Guide](guides/PROFILE_HIGHLIGHTS_GUIDE.md)
 * [Profile README Embeds](guides/PROFILE_README_EMBEDS.md)
 * [Static Site & Portfolio Integration Guide](guides/PORTFOLIO_INTEGRATION_GUIDE.md)

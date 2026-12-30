@@ -31,8 +31,8 @@
   {{end}}
   <meta property="og:image:alt" content="{{if .P.ImageAlt}}{{.P.ImageAlt}}{{else}}GitVerse - GitHub Achievement Intelligence{{end}}">
   <meta name="twitter:card" content="{{if .P.Image}}summary{{else}}summary_large_image{{end}}">
-  <meta name="twitter:title" content="{{.P.Title}}">
-  <meta name="twitter:description" content="{{.P.Description}}">
+  <meta name="twitter:title" content="{{if .P.OGTitle}}{{.P.OGTitle}}{{else}}{{.P.Title}}{{end}}">
+  <meta name="twitter:description" content="{{if .P.OGDescription}}{{.P.OGDescription}}{{else}}{{.P.Description}}{{end}}">
   <meta name="twitter:image" content="{{if .P.Image}}{{.P.Image}}{{else}}{{.SiteURL}}social.png{{end}}">
   <meta name="twitter:image:alt" content="{{if .P.ImageAlt}}{{.P.ImageAlt}}{{else}}GitVerse - GitHub Achievement Intelligence{{end}}">
   <link rel="icon" type="image/png" href="{{.Base}}gitverse-favicon.png">

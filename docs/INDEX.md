@@ -21,6 +21,7 @@
 * [Content-Negotiated Markdown (`Accept: text/markdown`)](guides/MARKDOWN_CONTENT_NEGOTIATION.md)
 * [Profile Highlights Guide](guides/PROFILE_HIGHLIGHTS_GUIDE.md)
 * [Profile README Embeds](guides/PROFILE_README_EMBEDS.md)
+* [Static Site & Portfolio Integration Guide](guides/PORTFOLIO_INTEGRATION_GUIDE.md)
 * [Rate Limit & Header Cookbook](guides/RATE_LIMIT_COOKBOOK.md)
 
 ## Achievement Playbooks

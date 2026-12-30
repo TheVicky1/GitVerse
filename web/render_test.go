@@ -215,6 +215,8 @@ func TestRenderResultPage_sharingMetadata(t *testing.T) {
 			for _, want := range []string{
 				`<meta property="og:title" content="` + html.EscapeString(tc.title) + `">`,
 				`<meta property="og:description" content="` + html.EscapeString(tc.description) + `">`,
+				`<meta name="twitter:title" content="` + html.EscapeString(tc.title) + `">`,
+				`<meta name="twitter:description" content="` + html.EscapeString(tc.description) + `">`,
 				`<meta name="robots" content="noindex"`,
 			} {
 				if !strings.Contains(s, want) {

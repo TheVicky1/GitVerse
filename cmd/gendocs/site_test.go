@@ -755,6 +755,73 @@ func TestSitePages_openGraphTypeAndLocale(t *testing.T) {
 	}
 }
 
+func TestSitePages_hreflangAlternates(t *testing.T) {
+	pages, err := sitePages()
+	if err != nil {
+		t.Fatal(err)
+	}
+	indexed := 0
+	canonical := regexp.MustCompile(`<link rel="canonical" href="([^"]+)">`)
+	for path, b := range pages {
+		if !strings.HasSuffix(path, ".html") || !strings.Contains(string(b), `property="og:title"`) {
+			continue
+		}
+		s := string(b)
+		m := canonical.FindStringSubmatch(s)
+		if len(m) != 2 {
+			if strings.Contains(s, "hreflang=") {
+				t.Errorf("%s: noindex page has hreflang links", path)
+			}
+			continue
+		}
+		indexed++
+		for _, lang := range []string{"en", "x-default"} {
+			want := `<link rel="alternate" hreflang="` + lang + `" href="` + m[1] + `">`
+			if strings.Count(s, want) != 1 {
+				t.Errorf("%s: want one %s", path, want)
+			}
+		}
+	}
+	if indexed == 0 {
+		t.Error("no indexable pages found")
+	}
+}
+
+func TestSitePages_imageTypeAndTwitterCard(t *testing.T) {
+	pages, err := sitePages()
+	if err != nil {
+		t.Fatal(err)
+	}
+	badges, standard := 0, 0
+	for path, b := range pages {
+		if !strings.HasSuffix(path, ".html") || !strings.Contains(string(b), `property="og:title"`) {
+			continue
+		}
+		s := string(b)
+		if !strings.Contains(s, `<meta property="og:image:type" content="image/png">`) {
+			t.Errorf("%s: missing og:image:type", path)
+		}
+		slug, badge := strings.CutPrefix(path, "site/achievements/")
+		want := "summary_large_image"
+		if badge && slug != "index.html" {
+			want = "summary"
+			badges++
+		} else {
+			standard++
+		}
+		tag := `<meta name="twitter:card" content="` + want + `">`
+		if strings.Count(s, tag) != 1 {
+			t.Errorf("%s: want one %s", path, tag)
+		}
+	}
+	if want := len(catalog.Achievements); badges != want {
+		t.Errorf("%d badge pages, want %d", badges, want)
+	}
+	if standard == 0 {
+		t.Error("no standard pages found")
+	}
+}
+
 func TestRobotsTxt_rulesAndSitemap(t *testing.T) {
 	robots := robotsTxt()
 	for _, want := range []string{

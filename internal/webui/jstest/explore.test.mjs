@@ -21,10 +21,13 @@ class Element {
     this.listeners = {};
     this.value = "";
     this.textContent = "";
+    this.focused = false;
   }
   getAttribute(name) { return name in this.attrs ? this.attrs[name] : null; }
   addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); }
-  dispatch(type) { (this.listeners[type] || []).forEach((fn) => fn({ type })); }
+  dispatch(type, event = {}) { (this.listeners[type] || []).forEach((fn) => fn({ type, ...event })); }
+  focus() { this.focused = true; }
+  click() { this.dispatch("click"); }
   querySelectorAll(selector) {
     const attr = /^\[([^\]]+)\]$/.exec(selector)[1];
     return this.children.filter((child) => attr in child.attrs);
@@ -39,9 +42,9 @@ function attributes(tag) {
   return attrs;
 }
 
-function load(page = html) {
+function load(page = html, initialSearch = "") {
   const ids = new Map();
-  for (const m of page.matchAll(/<(?:div|input|select|p)\b[^>]*\bid="(explore-[^"]+)"[^>]*>/g)) {
+  for (const m of page.matchAll(/<(?:div|input|select|button|p)\b[^>]*\bid="(explore-[^"]+)"[^>]*>/g)) {
     ids.set(m[1], new Element(attributes(m[0].replace(/^<\w+/, "").replace(/>$/, ""))));
   }
   const groups = [];
@@ -65,19 +68,30 @@ function load(page = html) {
     querySelectorAll: (selector) => selector === "[data-explore-group]" ? groups : [],
   };
   const windowListeners = {};
+  const location = { origin: "https://example.test", pathname: "/achievements/", search: initialSearch, hash: "" };
   const win = {
     document, localStorage: storage, sessionStorage: storage,
-    location: { origin: "https://example.test", pathname: "/achievements/", search: "" },
-    navigator: {}, URL, Array, Number, String,
+    location,
+    history: {
+      replaceState(_state, _title, url) {
+        const parsed = new URL(url, location.origin);
+        location.pathname = parsed.pathname;
+        location.search = parsed.search;
+        location.hash = parsed.hash;
+      },
+    },
+    navigator: {}, URL, URLSearchParams, Array, Number, String,
     addEventListener(type, fn) { (windowListeners[type] ||= []).push(fn); },
   };
   win.window = win;
   vm.runInNewContext(app, win);
   const search = ids.get("explore-search");
   const category = ids.get("explore-category");
+  const clear = ids.get("explore-clear");
   const visible = () => groups.flatMap((g) => g.children.filter((b) => !b.hidden));
   return {
-    filters: ids.get("explore-filters"), search, category, groups, visible,
+    filters: ids.get("explore-filters"), search, category, clear, groups, visible,
+    url: () => location.pathname + location.search + location.hash,
     count: () => ids.get("explore-count").textContent,
     type(value) { search.value = value; search.dispatch("input"); },
     select(value) { category.value = value; category.dispatch("change"); },
@@ -168,3 +182,80 @@ test("Pages without Explore filters load normally", () => {
   const p = load("<html><body></body></html>");
   assert.equal(p.filters, undefined);
 });
+
+test("Explore Clear filters button appears only with an active filter and resets everything", () => {
+  assert.match(html, /<button type="button" id="explore-clear"[^>]*\shidden>Clear filters<\/button>/);
+  const p = load();
+  assert.equal(p.clear.hidden, true);
+  p.type("pull");
+  assert.equal(p.clear.hidden, false);
+  p.select("Earnable");
+  assert.equal(p.clear.hidden, false);
+  p.search.value = "";
+  p.category.value = "";
+  p.type("Arctic");
+  p.select("Retired");
+  assert.equal(p.visible().length, 1);
+  p.clear.click();
+  assert.equal(p.search.value, "");
+  assert.equal(p.category.value, "");
+  assert.equal(p.visible().length, 15);
+  assert.equal(p.count(), "Showing 15 of 15 achievements.");
+  assert.equal(p.clear.hidden, true);
+  assert.equal(p.search.focused, true);
+});
+
+test("Escape in the Explore search box clears filters and keeps focus", () => {
+  const p = load();
+  p.select("Earnable");
+  p.type("pull");
+  assert.ok(p.visible().length > 0);
+  assert.equal(p.clear.hidden, false);
+  let prevented = false;
+  p.search.dispatch("keydown", { key: "Enter" });
+  assert.notEqual(p.search.value, "");
+  p.search.dispatch("keydown", { key: "Escape", preventDefault() { prevented = true; } });
+  assert.equal(prevented, true);
+  assert.equal(p.search.value, "");
+  assert.equal(p.category.value, "");
+  assert.equal(p.visible().length, 15);
+  assert.equal(p.clear.hidden, true);
+  assert.equal(p.search.focused, true);
+});
+
+test("Explore filters initialize from URL query parameters", () => {
+  const p = load(html, "?q=Pull%20Shark&category=Earnable");
+  assert.equal(p.search.value, "Pull Shark");
+  assert.equal(p.category.value, "Earnable");
+  assert.equal(p.visible().length, 1);
+  assert.match(p.visible()[0].getAttribute("data-search"), /^Pull Shark /);
+  assert.equal(p.count(), "Showing 1 of 15 achievements.");
+  assert.equal(p.url(), "/achievements/?q=Pull+Shark&category=Earnable");
+});
+
+test("Explore filters ignore an unknown category in the URL", () => {
+  const p = load(html, "?category=Bogus&q=shark");
+  assert.equal(p.search.value, "shark");
+  assert.equal(p.category.value, "");
+  assert.ok(p.visible().length > 0);
+  assert.equal(p.url(), "/achievements/?q=shark");
+});
+
+test("Explore filters update the URL query string and clear it when reset", () => {
+  const p = load();
+  assert.equal(p.url(), "/achievements/");
+  p.type("pull");
+  assert.equal(p.url(), "/achievements/?q=pull");
+  p.select("Earnable");
+  assert.equal(p.url(), "/achievements/?q=pull&category=Earnable");
+  p.type("");
+  assert.equal(p.url(), "/achievements/?category=Earnable");
+  p.select("");
+  assert.equal(p.url(), "/achievements/");
+  p.select("Retired");
+  p.type("Arctic");
+  assert.equal(p.url(), "/achievements/?q=Arctic&category=Retired");
+  p.type("  ");
+  assert.equal(p.url(), "/achievements/?category=Retired");
+});
+

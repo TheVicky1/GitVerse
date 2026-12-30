@@ -23,6 +23,16 @@ func TestReorderKeepsFlagValuesWithTheirFlags(t *testing.T) {
 			want: []string{"--markdown", "--badge=pull-shark", "alice"},
 		},
 		{
+			name: "markdown with a separate badge value before the username",
+			args: []string{"--badge", "pull-shark", "alice", "--markdown", "--all"},
+			want: []string{"--badge", "pull-shark", "--markdown", "--all", "alice"},
+		},
+		{
+			name: "all does not consume the username before markdown",
+			args: []string{"--all", "alice", "--markdown"},
+			want: []string{"--all", "--markdown", "alice"},
+		},
+		{
 			name: "missing badge value does not consume the next flag",
 			args: []string{"alice", "-badge", "--no-color"},
 			want: []string{"-badge", "--no-color", "alice"},
@@ -56,6 +66,11 @@ func TestRunRejectsInvalidArgumentsBeforeLookingUpReports(t *testing.T) {
 		{"extra username", []string{"user1", "--no-color", "user2"}, "give at most one username"},
 		{"not a login", []string{"not/a/login"}, "not a GitHub username"},
 		{"conflicting formats", []string{"alice", "--json", "--markdown"}, "cannot be used together"},
+		// An invalid login keeps these cases offline even if flag validation regresses.
+		{"markdown before json", []string{"--markdown", "not/a/login", "--json"}, "cannot be used together"},
+		{"unknown badge with markdown", []string{"not/a/login", "--markdown", "--badge", "no-such-badge", "--all"}, `unknown badge "no-such-badge"`},
+		{"markdown instead of slug", []string{"not/a/login", "--badge", "--markdown"}, "--badge requires a slug"},
+		{"markdown accepts no-color", []string{"--markdown", "not/a/login", "--no-color", "--all"}, "not a GitHub username"},
 		{"trailing badge flag", []string{"alice", "--badge"}, "--badge requires a slug"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

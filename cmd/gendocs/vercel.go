@@ -25,6 +25,10 @@ func vercelJSON() ([]byte, error) {
 	noindex := []map[string]string{
 		{"key": "X-Robots-Tag", "value": "noindex"},
 	}
+	// These files keep their name when their content changes, so they are cached briefly.
+	textAsset := []map[string]string{
+		{"key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400"},
+	}
 	cfg := map[string]any{
 		"$schema":         "https://openapi.vercel.sh/vercel.json",
 		"outputDirectory": "site",
@@ -46,6 +50,8 @@ func vercelJSON() ([]byte, error) {
 			{"source": "/(.*)", "headers": []map[string]string{{"key": "Vary", "value": "Accept"}}},
 			{"source": "/fonts/(.*)", "headers": []map[string]string{{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}}},
 			{"source": `/(.*)\.(png|svg|jpg|ico)`, "headers": []map[string]string{{"key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800"}}},
+			{"source": `/(.*)\.(css|js)`, "headers": textAsset},
+			{"source": `/(.*)\.(xml|txt|json)`, "headers": textAsset},
 			{"source": "/auth/callback", "headers": callback},
 			{"source": "/auth/callback/(.*)", "headers": callback},
 			{"source": "/api/(.*)", "headers": noindex},

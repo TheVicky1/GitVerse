@@ -58,6 +58,7 @@
 * [Local Development Server Guide (cmd/devserver)](setup/LOCAL_DEV_SERVER_GUIDE.md)
 * [Beginner's Contribution Guide](CONTRIBUTING-BEGINNERS.md)
 * [Windows Setup Guide](CONTRIBUTING-WINDOWS.md)
+* [Windows Installation Guide (Go, Binary & PowerShell)](setup/WINDOWS_POWERSHELL_INSTALLATION.md)
 * [VS Code Setup Guide](setup/VSCODE_SETUP_GUIDE.md)
 * [Open Issues & Good First Issues Catalog](GITHUB_BEGINNER_ISSUES.md)
 * [Git & GitHub Cheatsheet](GIT_CHEATSHEET.md)

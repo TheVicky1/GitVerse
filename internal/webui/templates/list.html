@@ -4,13 +4,29 @@
   <h1>Explore</h1>
   <p class="lede">Explore every known GitHub achievement, tier milestone, and developer profile badge. Documented with precision and verified against live profiles ({{.Summary}}).</p>
 </section>
+<div class="explore-filters" id="explore-filters" role="search" aria-label="Filter achievements" hidden>
+  <div class="explore-filter-field">
+    <label for="explore-search">Search achievements</label>
+    <input type="search" id="explore-search" autocomplete="off" placeholder="Search by name or description">
+  </div>
+  <div class="explore-filter-field">
+    <label for="explore-category">Category</label>
+    <select id="explore-category">
+      <option value="">All categories</option>
+      {{range .Groups}}<option value="{{.Heading}}">{{.Heading}}</option>{{end}}
+    </select>
+  </div>
+  <p class="explore-filter-count" id="explore-count" role="status" aria-live="polite" aria-atomic="true"></p>
+</div>
 {{range .Groups}}
+<section class="explore-group" data-explore-group="{{.Heading}}">
 <h2>{{.Heading}}</h2>
 <p class="hint">{{.Note}}</p>
 <ul class="medal-grid">
-{{range .Badges}}<li>{{if .Image}}<img class="medal-img" src="{{.Image}}" width="64" height="64" alt="" loading="lazy" decoding="async">{{else}}<span class="medal-img placeholder" aria-hidden="true">{{.Initials}}</span>{{end}}
+{{range .Badges}}<li data-search="{{.Name}} {{.Slug}} {{.HowToEarn}}">{{if .Image}}<img class="medal-img" src="{{.Image}}" width="64" height="64" alt="" loading="lazy" decoding="async">{{else}}<span class="medal-img placeholder" aria-hidden="true">{{.Initials}}</span>{{end}}
   <div><h3><a href="{{.Slug}}/">{{.Name}}</a></h3><p>{{.HowToEarn}}.</p><p class="meta">{{if .IsTiered}}Tiers x1-x{{len .Tiers}}: {{.TierText}}{{else}}One tier{{end}}</p></div></li>
 {{end}}</ul>
+</section>
 {{end}}
 
 <section class="list-highlights">

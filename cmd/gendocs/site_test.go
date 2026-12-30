@@ -755,6 +755,38 @@ func TestSitePages_openGraphTypeAndLocale(t *testing.T) {
 	}
 }
 
+func TestSitePages_hreflangAlternates(t *testing.T) {
+	pages, err := sitePages()
+	if err != nil {
+		t.Fatal(err)
+	}
+	indexed := 0
+	canonical := regexp.MustCompile(`<link rel="canonical" href="([^"]+)">`)
+	for path, b := range pages {
+		if !strings.HasSuffix(path, ".html") || !strings.Contains(string(b), `property="og:title"`) {
+			continue
+		}
+		s := string(b)
+		m := canonical.FindStringSubmatch(s)
+		if len(m) != 2 {
+			if strings.Contains(s, "hreflang=") {
+				t.Errorf("%s: noindex page has hreflang links", path)
+			}
+			continue
+		}
+		indexed++
+		for _, lang := range []string{"en", "x-default"} {
+			want := `<link rel="alternate" hreflang="` + lang + `" href="` + m[1] + `">`
+			if strings.Count(s, want) != 1 {
+				t.Errorf("%s: want one %s", path, want)
+			}
+		}
+	}
+	if indexed == 0 {
+		t.Error("no indexable pages found")
+	}
+}
+
 func TestRobotsTxt_rulesAndSitemap(t *testing.T) {
 	robots := robotsTxt()
 	for _, want := range []string{

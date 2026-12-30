@@ -27,6 +27,7 @@
 * [Galaxy Brain Guide](guides/GALAXY_BRAIN_GUIDE.md)
 * [Pair Extraordinaire Guide](guides/PAIR_EXTRAORDINAIRE_GUIDE.md)
 * [Public Sponsor Guide](guides/PUBLIC_SPONSOR_GUIDE.md)
+* [Finishing Touch Guide](guides/FINISHING_TOUCH_GUIDE.md)
 * [Retired, Disabled & Staff Badges Archive](guides/RETIRED_AND_DISABLED_BADGES.md)
 
 ## Deployment, Infrastructure & Security
@@ -54,6 +55,7 @@
 * [Contributing Overview](README.md)
 * [Development Guide](DEVELOPMENT.md)
 * [Local Toolchain Guide (Makefile & verify-all)](guides/LOCAL_TOOLCHAIN_GUIDE.md)
+* [Local Development Server Guide (cmd/devserver)](setup/LOCAL_DEV_SERVER_GUIDE.md)
 * [Beginner's Contribution Guide](CONTRIBUTING-BEGINNERS.md)
 * [Windows Setup Guide](CONTRIBUTING-WINDOWS.md)
 * [VS Code Setup Guide](setup/VSCODE_SETUP_GUIDE.md)

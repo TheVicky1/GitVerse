@@ -2902,6 +2902,7 @@ body.privacy-page {
 .explore-filter-field input:focus-visible,
 .explore-filter-field select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .explore-filter-count { grid-column: 1 / -1; color: var(--ink-2); font-size: .9rem; }
+.explore-filters #explore-clear { grid-column: 1 / -1; justify-self: start; }
 .explore-group + .explore-group:not([hidden]) { margin-top: 56px; }
 .explore-group[hidden] + .explore-group { margin-top: 0; }
 @media (max-width: 640px) {

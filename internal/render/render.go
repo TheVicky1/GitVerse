@@ -20,6 +20,7 @@ type Options struct {
 	Color        bool // ANSI colour and bold
 	All          bool // also the archive, every highlight and each badge's notes
 	BadgeDetails bool // show the selected badge's official unlock date and milestones
+	Quiet        bool // omit the trailing star request footer
 }
 
 // StarURL is where the one-time star request points.

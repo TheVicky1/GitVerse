@@ -37,6 +37,11 @@ func TestReorderKeepsFlagValuesWithTheirFlags(t *testing.T) {
 			args: []string{"alice", "-badge", "--no-color"},
 			want: []string{"-badge", "--no-color", "alice"},
 		},
+		{
+			name: "short and long quiet flags stay with the flags",
+			args: []string{"alice", "-q", "--quiet"},
+			want: []string{"-q", "--quiet", "alice"},
+		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			before := slices.Clone(tc.args)
@@ -72,6 +77,8 @@ func TestRunRejectsInvalidArgumentsBeforeLookingUpReports(t *testing.T) {
 		{"markdown instead of slug", []string{"not/a/login", "--badge", "--markdown"}, "--badge requires a slug"},
 		{"markdown accepts no-color", []string{"--markdown", "not/a/login", "--no-color", "--all"}, "not a GitHub username"},
 		{"trailing badge flag", []string{"alice", "--badge"}, "--badge requires a slug"},
+		{"quiet long flag accepted", []string{"--quiet", "not/a/login"}, "not a GitHub username"},
+		{"quiet short flag accepted", []string{"-q", "not/a/login"}, "not a GitHub username"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			err := Run(tc.args, "test")

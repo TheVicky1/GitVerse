@@ -34,6 +34,7 @@ Flags:
   --json       print the report as JSON
   --markdown   print the report as a Markdown table
   --no-color   plain text output (also honours NO_COLOR)
+  --quiet, -q  omit the star request footer in text output
   --version    print the version
 
 Docs: https://mygitverse.vercel.app/
@@ -62,6 +63,8 @@ func Run(args []string, version string) error {
 	asJSON := fs.Bool("json", false, "")
 	asMarkdown := fs.Bool("markdown", false, "")
 	noColor := fs.Bool("no-color", false, "")
+	quiet := fs.Bool("quiet", false, "")
+	shortQuiet := fs.Bool("q", false, "")
 	showVersion := fs.Bool("version", false, "")
 	if n := len(args); n > 0 && (args[n-1] == "--badge" || args[n-1] == "-badge") && !hasHelpFlag(args) {
 		return errors.New("--badge requires a slug")
@@ -130,8 +133,9 @@ func Run(args []string, version string) error {
 	}
 	t := term.FromEnv()
 	color := !*noColor && os.Getenv("NO_COLOR") == "" && t.IsTerminalOutput() && t.IsColorEnabled()
-	render.Text(os.Stdout, r, render.Options{Color: color, All: *all || *badge != "", BadgeDetails: *badge != ""})
-	if t.IsTerminalOutput() {
+	quietOutput := *quiet || *shortQuiet
+	render.Text(os.Stdout, r, render.Options{Color: color, All: *all || *badge != "", BadgeDetails: *badge != "", Quiet: quietOutput})
+	if t.IsTerminalOutput() && !quietOutput {
 		StarOnce(os.Stdout, color, StarMarker())
 	}
 	return nil

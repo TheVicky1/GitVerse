@@ -11,6 +11,7 @@
 * `--json`: Output raw structured JSON for automated pipelines.
 * `--markdown`: Output the report as a Markdown table.
 * `--no-color`: Output plain text without colors (also honours the `NO_COLOR` environment variable).
+* `--quiet` (`-q`): Omit the one-time star request footer from text output.
 * `--version`: Print the version.
 * `--help`: Display help documentation.
 

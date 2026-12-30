@@ -15,6 +15,7 @@ This directory contains in-depth architectural specifications, development proce
 ### 🌟 Getting Started & Contributing
 * [**Beginner's Contribution Guide**](CONTRIBUTING-BEGINNERS.md) — Step-by-step zero-to-PR walkthrough for first-time open-source contributors.
 * [**Open Issues Catalog (25 Open)**](GITHUB_BEGINNER_ISSUES.md) — Live breakdown of open issues across Docs, SEO, WebUI, Go CLI, and Testing.
+* [**Static Site & Portfolio Integration Guide**](guides/PORTFOLIO_INTEGRATION_GUIDE.md) — Embed GitVerse achievements on HTML, React, Next.js and Astro portfolios.
 * [**Windows Setup Guide**](CONTRIBUTING-WINDOWS.md) — Environment configuration, PowerShell commands, and tips for Windows developers.
 * [**Git Workflow**](GIT_WORKFLOW.md) — Conventional Commits, branch naming conventions, and pull request guidelines.
 * [**Development Guide**](DEVELOPMENT.md) & [**Local Toolchain Guide**](guides/LOCAL_TOOLCHAIN_GUIDE.md) — Local preview server, Makefile targets, verify-all scripts, CLI compilation, and code structure.

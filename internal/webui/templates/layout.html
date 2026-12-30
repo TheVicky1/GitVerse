@@ -20,8 +20,8 @@
   <meta property="og:type" content="{{if .P.OGType}}{{.P.OGType}}{{else}}website{{end}}">
   <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="GitVerse">
-  <meta property="og:title" content="{{.P.Title}}">
-  <meta property="og:description" content="{{.P.Description}}">
+  <meta property="og:title" content="{{if .P.OGTitle}}{{.P.OGTitle}}{{else}}{{.P.Title}}{{end}}">
+  <meta property="og:description" content="{{if .P.OGDescription}}{{.P.OGDescription}}{{else}}{{.P.Description}}{{end}}">
   <meta property="og:url" content="{{.P.URL}}">
   <meta property="og:image" content="{{if .P.Image}}{{.P.Image}}{{else}}{{.SiteURL}}social.png{{end}}">
   {{if not .P.Image}}

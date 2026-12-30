@@ -226,6 +226,9 @@ func TestText_aheadOfGitHubSaysSo(t *testing.T) {
 }
 
 func TestStarLine(t *testing.T) {
+	if got := StarLine(true); got != "  \x1b[38;5;178m★\x1b[0m Found it useful? Star it: "+StarURL {
+		t.Fatalf("colored star line = %q", got)
+	}
 	if got := StarLine(false); got != "  ★ Found it useful? Star it: https://github.com/TheVicky1/GitVerse" {
 		t.Fatalf("star line = %q", got)
 	}
@@ -455,5 +458,47 @@ func TestSelectedBadgeDetails_includesMilestoneSourceURLs(t *testing.T) {
 	ms := decoded.Achievements[0].Official.Milestones
 	if ms[0].URL != "https://github.com/DapperLib/Dapper/pull/32" || ms[1].URL != "" {
 		t.Fatalf("decoded milestone URLs = %+v", ms)
+	}
+}
+
+func TestEscapeMarkdownAlt(t *testing.T) {
+	for _, tc := range []struct{ input, want string }{
+		{"[A] | B", "\\[A\\] \\| B"},
+		{"one\ntwo\rthree", "one two three"},
+		{"a\\b", "a\\\\b"},
+		{"<badge title=\"A & B\">", "<badge title=\"A & B\">"},
+	} {
+		if got := escapeMarkdownAlt(tc.input); got != tc.want {
+			t.Errorf("escapeMarkdownAlt(%q) = %q, want %q", tc.input, got, tc.want)
+		}
+	}
+}
+
+func TestMarkdownSpecialCharacters(t *testing.T) {
+	r := &report.Report{
+		User: "a+b & c",
+		Achievements: []report.Row{{
+			Slug: "pull-shark", Name: "Pull [A|B]", Kind: catalog.Earnable,
+			Status: report.Earned, Tier: 1, Tiers: []int{2, 16, 128, 1024},
+			Notes: []string{"left | right\nnext line"},
+		}},
+	}
+	var buf bytes.Buffer
+	if err := Markdown(&buf, r, Options{All: true}); err != nil {
+		t.Fatal(err)
+	}
+	_, row, found := strings.Cut(buf.String(), "| Pull")
+	if !found {
+		t.Fatalf("missing achievement row in %q", buf.String())
+	}
+	row, _, _ = strings.Cut(row, "\n")
+	for _, want := range []string{
+		"left \\| right next line",
+		"[![Pull \\[A\\|B\\]](",
+		"](https://mygitverse.vercel.app/result?u=a%2Bb+%26+c)",
+	} {
+		if !strings.Contains(row, want) {
+			t.Errorf("missing %q in row %q", want, row)
+		}
 	}
 }

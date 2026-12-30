@@ -787,6 +787,33 @@ func TestSitePages_hreflangAlternates(t *testing.T) {
 	}
 }
 
+func TestSitePages_authorMetaAndLLMSAlternate(t *testing.T) {
+	pages, err := sitePages()
+	if err != nil {
+		t.Fatal(err)
+	}
+	const (
+		author = `<meta name="author" content="Vicky Patel">`
+		llms   = `<link rel="alternate" type="text/plain" title="GitVerse LLM summary" href="/llms.txt">`
+	)
+	n := 0
+	for path, b := range pages {
+		if !strings.HasSuffix(path, ".html") {
+			continue
+		}
+		n++
+		s := string(b)
+		for _, want := range []string{author, llms} {
+			if got := strings.Count(s, want); got != 1 {
+				t.Errorf("%s: got %d occurrences of %s, want 1", path, got, want)
+			}
+		}
+	}
+	if n == 0 {
+		t.Fatal("no html pages generated")
+	}
+}
+
 func TestSitePages_imageTypeAndTwitterCard(t *testing.T) {
 	pages, err := sitePages()
 	if err != nil {

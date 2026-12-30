@@ -11,6 +11,7 @@
   <meta name="google-site-verification" content="FifFBqKDGbvCV1zTFfFhx3nuxkjMZo2C1pRri6AAr9E">
   <title>{{.P.Title}}</title>
   <meta name="description" content="{{.P.Description}}">
+  <meta name="author" content="Vicky Patel">
   {{if .P.NoIndex}}
   <meta name="robots" content="noindex">
   {{else}}
@@ -49,6 +50,7 @@
   <link rel="alternate" type="application/json" href="{{.Base}}achievements.json" title="Achievement catalog (JSON)">
   <link rel="alternate" type="application/atom+xml" title="GitVerse Achievements" href="{{.Base}}feed.xml">
   <link rel="search" type="application/opensearchdescription+xml" title="GitVerse" href="{{.Base}}opensearch.xml">
+  <link rel="alternate" type="text/plain" title="GitVerse LLM summary" href="{{.Base}}llms.txt">
   {{range .P.JSONLD}}
   <script type="application/ld+json">{{.}}</script>
   {{end}}

@@ -16,6 +16,7 @@ This directory contains in-depth architectural specifications, development proce
 * [**Beginner's Contribution Guide**](CONTRIBUTING-BEGINNERS.md) — Step-by-step zero-to-PR walkthrough for first-time open-source contributors.
 * [**Open Issues Catalog (25 Open)**](GITHUB_BEGINNER_ISSUES.md) — Live breakdown of open issues across Docs, SEO, WebUI, Go CLI, and Testing.
 * [**Windows Setup Guide**](CONTRIBUTING-WINDOWS.md) — Environment configuration, PowerShell commands, and tips for Windows developers.
+* [**Windows Installation Guide**](setup/WINDOWS_POWERSHELL_INSTALLATION.md) — Install the GitVerse CLI on Windows with Go or a pre-built binary, configure PATH, and fix PowerShell output.
 * [**Git Workflow**](GIT_WORKFLOW.md) — Conventional Commits, branch naming conventions, and pull request guidelines.
 * [**Development Guide**](DEVELOPMENT.md) & [**Local Toolchain Guide**](guides/LOCAL_TOOLCHAIN_GUIDE.md) — Local preview server, Makefile targets, verify-all scripts, CLI compilation, and code structure.
 

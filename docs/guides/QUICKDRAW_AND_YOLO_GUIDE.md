@@ -81,4 +81,4 @@ Quickdraw and YOLO are listed in the report alongside the other earnable badges;
 - [Complete GitHub Achievements Unlock Guide](../ACHIEVEMENTS_GUIDE.md) — short strategies for every active badge.
 - [Galaxy Brain Guide](GALAXY_BRAIN_GUIDE.md) and [Pair Extraordinaire Guide](PAIR_EXTRAORDINAIRE_GUIDE.md) — examples of tiered and single-tier badges.
 - [Reverse-Calibration & Provenance Model](REVERSE_CALIBRATION_AND_PROVENANCE.md) — what `official`, `calibrated` and `counted` mean.
-- [Achievements FAQ](../ACHIEVEMENTS_FAQ.md) — visibility, sync lag and verification questions.
+- [Achievements FAQ](../FAQ.md) — visibility, sync lag and verification questions.

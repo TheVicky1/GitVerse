@@ -3,8 +3,11 @@ package web
 
 import (
 	"embed"
+	"math"
+	"mime"
 	"net/http"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/TheVicky1/GitVerse/internal/webui"
@@ -30,8 +33,31 @@ var functionPath = regexp.MustCompile(`^/(?:api/|auth/|result(?:/|$))`)
 // WantsMarkdown reports whether a request should get the Markdown twin instead of HTML.
 func WantsMarkdown(r *http.Request) bool {
 	p := r.URL.Path
-	return strings.Contains(r.Header.Get("Accept"), "text/markdown") &&
+	return acceptsMarkdown(r.Header) &&
 		strings.HasPrefix(p, "/") && !strings.Contains(p, ".") && !functionPath.MatchString(p)
+}
+
+// acceptsMarkdown checks every Accept field value and only treats an explicit,
+// positive-quality text/markdown media range as a request for the Markdown twin.
+func acceptsMarkdown(header http.Header) bool {
+	for _, value := range header.Values("Accept") {
+		for _, mediaRange := range strings.Split(value, ",") {
+			mediaType, params, err := mime.ParseMediaType(strings.TrimSpace(mediaRange))
+			if err != nil || !strings.EqualFold(mediaType, "text/markdown") {
+				continue
+			}
+
+			quality := 1.0
+			if q, ok := params["q"]; ok {
+				quality, err = strconv.ParseFloat(q, 64)
+				if err != nil || math.IsNaN(quality) || math.IsInf(quality, 0) || quality <= 0 || quality > 1 {
+					continue
+				}
+			}
+			return true
+		}
+	}
+	return false
 }
 
 // Markdown serves GET /api/markdown?path=<path>, which vercel.json routes every page

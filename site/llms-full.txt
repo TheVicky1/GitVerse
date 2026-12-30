@@ -63,6 +63,8 @@ There is no API key, no account and no rate-limited public API to call; the CLI 
 - [achievements.json](https://mygitverse.vercel.app/achievements.json): the catalog as JSON
 - [feed.xml](https://mygitverse.vercel.app/feed.xml): the catalog as an Atom 1.0 feed
 - [llms-full.txt](https://mygitverse.vercel.app/llms-full.txt): every page as plain text
+- [sitemap.xml](https://mygitverse.vercel.app/sitemap.xml): every page on the site
+- [opensearch.xml](https://mygitverse.vercel.app/opensearch.xml): browser search descriptor
 
 ---
 

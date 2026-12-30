@@ -423,6 +423,8 @@ func llmsTxt() string {
 	b.WriteString("- [achievements.json](" + webui.SiteURL + "achievements.json): the catalog as JSON\n")
 	b.WriteString("- [feed.xml](" + webui.SiteURL + "feed.xml): the catalog as an Atom 1.0 feed\n")
 	b.WriteString("- [llms-full.txt](" + webui.SiteURL + "llms-full.txt): every page as plain text\n")
+	b.WriteString("- [sitemap.xml](" + webui.SiteURL + "sitemap.xml): every page on the site\n")
+	b.WriteString("- [opensearch.xml](" + webui.SiteURL + "opensearch.xml): browser search descriptor\n")
 	return b.String()
 }
 

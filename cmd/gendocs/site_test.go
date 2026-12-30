@@ -577,6 +577,54 @@ func TestSitePages_homeWebSiteSearchActionJSONLD(t *testing.T) {
 	}
 }
 
+func TestSitePages_aboutSoftwareSourceCodeJSONLD(t *testing.T) {
+	pages, err := sitePages()
+	if err != nil {
+		t.Fatal(err)
+	}
+	about := string(pages["site/about/index.html"])
+	scriptRe := regexp.MustCompile(`(?s)<script type="application/ld\+json">(.*?)</script>`)
+	var code struct {
+		Context             string `json:"@context"`
+		Type                string `json:"@type"`
+		Name                string `json:"name"`
+		CodeRepository      string `json:"codeRepository"`
+		ProgrammingLanguage string `json:"programmingLanguage"`
+		License             string `json:"license"`
+		Author              struct {
+			Type string `json:"@type"`
+			Name string `json:"name"`
+			URL  string `json:"url"`
+		} `json:"author"`
+	}
+	found := false
+	for _, m := range scriptRe.FindAllStringSubmatch(about, -1) {
+		var probe struct {
+			Type string `json:"@type"`
+		}
+		if err := json.Unmarshal([]byte(m[1]), &probe); err != nil {
+			t.Fatalf("invalid JSON-LD on about page: %v", err)
+		}
+		if probe.Type == "SoftwareSourceCode" {
+			if err := json.Unmarshal([]byte(m[1]), &code); err != nil {
+				t.Fatalf("invalid SoftwareSourceCode JSON-LD: %v", err)
+			}
+			found = true
+			break
+		}
+	}
+	if !found {
+		t.Fatal("about page has no SoftwareSourceCode JSON-LD")
+	}
+	if code.Context != "https://schema.org" || code.Name != "GitVerse" || code.CodeRepository != webui.RepoURL ||
+		code.ProgrammingLanguage != "Go" || code.License != "https://opensource.org/licenses/MIT" {
+		t.Errorf("unexpected SoftwareSourceCode metadata: %+v", code)
+	}
+	if code.Author.Type != "Person" || code.Author.Name == "" || code.Author.URL == "" {
+		t.Errorf("unexpected SoftwareSourceCode author: %+v", code.Author)
+	}
+}
+
 func TestOpenSearchXMLAndLink(t *testing.T) {
 	raw := []byte(openSearchXML())
 	var doc struct {

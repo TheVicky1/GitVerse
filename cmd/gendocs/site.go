@@ -327,6 +327,7 @@ func sitePages() (map[string][]byte, error) {
 			Description: "How GitVerse verifies GitHub achievements: official profile history, calibration against named milestones, and GraphQL/REST API limits.",
 			Heading:     "How accurate is GitVerse?",
 			Content:     "methodology.html",
+			OGType:      "article",
 			Crumbs:      []webui.Crumb{home, {Name: "How accurate is it", URL: webui.SiteURL + "methodology/"}},
 			JSONLD: []template.JS{
 				techArticleLD("GitHub Achievement Calculation Methodology and Verification Accuracy",
@@ -401,6 +402,7 @@ func sitePages() (map[string][]byte, error) {
 			Description: desc,
 			Heading:     v.Name,
 			Content:     "badge.html",
+			OGType:      "article",
 			Crumbs:      crumbs,
 			JSONLD: []template.JS{
 				breadcrumbLD(crumbs),

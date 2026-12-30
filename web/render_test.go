@@ -3,6 +3,7 @@ package web
 
 import (
 	"flag"
+	"html"
 	"os"
 	"path/filepath"
 	"strings"
@@ -156,5 +157,83 @@ func TestRenderResult_nothingEarnedShowsTheEmptyShelf(t *testing.T) {
 		if !strings.Contains(page, want) {
 			t.Errorf("empty-display page lacks %s", want)
 		}
+	}
+}
+
+func TestRenderResultPage_sharingMetadata(t *testing.T) {
+	badge := func(names ...string) []Card {
+		var cards []Card
+		for _, n := range names {
+			cards = append(cards, Card{Name: n})
+		}
+		return cards
+	}
+	cases := []struct {
+		name        string
+		view        ResultView
+		title       string
+		description string
+	}{
+		{
+			name:        "one badge",
+			view:        ResultView{User: "alice", Earned: 1, Display: badge("Pull Shark")},
+			title:       "@alice earned 1 GitHub achievement badge · GitVerse",
+			description: "@alice has earned Pull Shark.",
+		},
+		{
+			name:        "many badges",
+			view:        ResultView{User: "alice", Display: badge("Pull Shark", "Starstruck", "Galaxy Brain", "YOLO", "Quickdraw")},
+			title:       "@alice earned 5 GitHub achievement badges · GitVerse",
+			description: "@alice has earned Pull Shark, Starstruck, Galaxy Brain and 2 more.",
+		},
+		{
+			name:        "no badges",
+			view:        ResultView{User: "alice"},
+			title:       "@alice's GitHub achievements · GitVerse",
+			description: "@alice has not earned any GitHub achievement badges yet. See their progress on GitVerse.",
+		},
+		{
+			name:        "hidden",
+			view:        ResultView{User: "alice", Hidden: true, Display: badge("Secret Badge")},
+			title:       "@alice's GitHub achievements · GitVerse",
+			description: "@alice hides their GitHub achievements. See their live counts on GitVerse.",
+		},
+		{
+			name:        "private",
+			view:        ResultView{User: "alice", Private: true, Display: badge("Secret Badge")},
+			title:       "@alice's GitHub achievements · GitVerse",
+			description: "Every GitHub achievement, @alice's tier and how far to the next one.",
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			b, err := RenderResultPage(tc.view)
+			if err != nil {
+				t.Fatal(err)
+			}
+			s := string(b)
+			for _, want := range []string{
+				`<meta property="og:title" content="` + html.EscapeString(tc.title) + `">`,
+				`<meta property="og:description" content="` + html.EscapeString(tc.description) + `">`,
+				`<meta name="robots" content="noindex"`,
+			} {
+				if !strings.Contains(s, want) {
+					t.Errorf("page lacks %s", want)
+				}
+			}
+		})
+	}
+
+	v := ResultView{User: "alice", Display: badge(`<script>alert("x")<\/script> & 日本語`)}
+	b, err := RenderResultPage(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := string(b)
+	if strings.Contains(s, "<script>alert") {
+		t.Error("sharing metadata contains unescaped HTML")
+	}
+	if !strings.Contains(s, html.EscapeString("@alice has earned "+v.Display[0].Name+".")) {
+		t.Error("escaped sharing description is missing")
 	}
 }

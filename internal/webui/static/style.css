@@ -2879,7 +2879,6 @@ body.privacy-page {
 #main-content {
   scroll-margin-top: 5rem;
 }
-
 /* Progressive search and category filters on the Explore page */
 .explore-filters {
   display: grid;
@@ -2908,3 +2907,6 @@ body.privacy-page {
 @media (max-width: 640px) {
   .explore-filters { grid-template-columns: minmax(0, 1fr); }
 }
+.result-readme { margin-top: 16px; }
+.result-readme summary { cursor: pointer; }
+.result-readme-code { white-space: pre-wrap; overflow-wrap: anywhere; }

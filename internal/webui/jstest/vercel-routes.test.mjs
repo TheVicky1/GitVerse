@@ -75,6 +75,23 @@ test("vercel.json sets immutable Cache-Control for fonts and edge caching for st
   }
 });
 
+test("vercel.json caches stylesheets, scripts and crawl files briefly, but not the sign-in callback", () => {
+  const cacheControl = (path) =>
+    cfg.headers
+      .filter((h) => new RegExp("^" + h.source + "$").test(path))
+      .flatMap((h) => h.headers)
+      .filter((h) => h.key === "Cache-Control")
+      .map((h) => h.value);
+
+  for (const path of ["/style.css", "/theme.js", "/callback.js", "/sitemap.xml", "/robots.txt", "/llms.txt", "/gitverse-achievements.json"]) {
+    assert.deepEqual(cacheControl(path), ["public, max-age=3600, stale-while-revalidate=86400"], path);
+  }
+  for (const path of ["/auth/callback", "/auth/callback/"]) {
+    assert.deepEqual(cacheControl(path), ["no-store"], path);
+  }
+  assert.deepEqual(cacheControl("/about/"), []);
+});
+
 test("X-Robots-Tag noindex applies to /api/*, /result, and /auth/callback* but not SEO pages", () => {
   const noindexSources = cfg.headers
     .filter((rule) => rule.headers.some((h) => h.key === "X-Robots-Tag" && h.value === "noindex"))

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+  <title>GitVerse Achievements</title>
+  <id>https://mygitverse.vercel.app/feed.xml</id>
+  <updated>2026-10-17T00:00:00Z</updated>
+  <author>
+    <name>GitVerse</name>
+    <uri>https://mygitverse.vercel.app/</uri>
+  </author>
+  <link rel="self" type="application/atom+xml" href="https://mygitverse.vercel.app/feed.xml"></link>
+  <link rel="alternate" type="text/html" href="https://mygitverse.vercel.app/achievements/"></link>
+  <entry>
+    <title>Pull Shark</title>
+    <id>https://mygitverse.vercel.app/achievements/pull-shark/</id>
+    <updated>2026-10-17T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://mygitverse.vercel.app/achievements/pull-shark/"></link>
+    <summary type="text">Open pull requests that get merged</summary>
+  </entry>
+  <entry>
+    <title>Starstruck</title>
+    <id>https://mygitverse.vercel.app/achievements/starstruck/</id>
+    <updated>2026-10-17T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://mygitverse.vercel.app/achievements/starstruck/"></link>
+    <summary type="text">Create a repository that gets stars</summary>
+  </entry>
+  <entry>
+    <title>Pair Extraordinaire</title>
+    <id>https://mygitverse.vercel.app/achievements/pair-extraordinaire/</id>
+    <updated>2026-10-17T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://mygitverse.vercel.app/achievements/pair-extraordinaire/"></link>
+    <summary type="text">Coauthor commits on merged pull requests</summary>
+  </entry>
+  <entry>
+    <title>Galaxy Brain</title>
+    <id>https://mygitverse.vercel.app/achievements/galaxy-brain/</id>
+    <updated>2026-10-17T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://mygitverse.vercel.app/achievements/galaxy-brain/"></link>
+    <summary type="text">Have discussion answers accepted</summary>
+  </entry>
+  <entry>
+    <title>Quickdraw</title>
+    <id>https://mygitverse.vercel.app/achievements/quickdraw/</id>
+    <updated>2026-10-17T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://mygitverse.vercel.app/achievements/quickdraw/"></link>
+    <summary type="text">Close an issue or pull request within 5 minutes of opening it</summary>
+  </entry>
+  <entry>
+    <title>YOLO</title>
+    <id>https://mygitverse.vercel.app/achievements/yolo/</id>
+    <updated>2026-10-17T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://mygitverse.vercel.app/achievements/yolo/"></link>
+    <summary type="text">Merge a pull request without a review</summary>
+  </entry>
+  <entry>
+    <title>Public Sponsor</title>
+    <id>https://mygitverse.vercel.app/achievements/public-sponsor/</id>
+    <updated>2026-10-17T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://mygitverse.vercel.app/achievements/public-sponsor/"></link>
+    <summary type="text">Sponsor someone publicly through GitHub Sponsors</summary>
+  </entry>
+  <entry>
+    <title>Finishing Touch</title>
+    <id>https://mygitverse.vercel.app/achievements/finishing-touch/</id>
+    <updated>2026-10-17T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://mygitverse.vercel.app/achievements/finishing-touch/"></link>
+    <summary type="text">Get pull requests that improve GitHub&#39;s UI quality merged</summary>
+  </entry>
+  <entry>
+    <title>Heart On Your Sleeve</title>
+    <id>https://mygitverse.vercel.app/achievements/heart-on-your-sleeve/</id>
+    <updated>2026-10-17T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://mygitverse.vercel.app/achievements/heart-on-your-sleeve/"></link>
+    <summary type="text">React to something on GitHub with a ❤️ emoji</summary>
+  </entry>
+  <entry>
+    <title>Open Sourcerer</title>
+    <id>https://mygitverse.vercel.app/achievements/open-sourcerer/</id>
+    <updated>2026-10-17T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://mygitverse.vercel.app/achievements/open-sourcerer/"></link>
+    <summary type="text">Have pull requests merged in several public repositories</summary>
+  </entry>
+  <entry>
+    <title>Arctic Code Vault Contributor</title>
+    <id>https://mygitverse.vercel.app/achievements/arctic-code-vault-contributor/</id>
+    <updated>2026-10-17T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://mygitverse.vercel.app/achievements/arctic-code-vault-contributor/"></link>
+    <summary type="text">Code in a repository of the 2020 GitHub Archive Program</summary>
+  </entry>
+  <entry>
+    <title>Mars 2020 Contributor</title>
+    <id>https://mygitverse.vercel.app/achievements/mars-2020-contributor/</id>
+    <updated>2026-10-17T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://mygitverse.vercel.app/achievements/mars-2020-contributor/"></link>
+    <summary type="text">Code in a repository used by the Mars 2020 Helicopter Mission</summary>
+  </entry>
+  <entry>
+    <title>Proxima Pioneer</title>
+    <id>https://mygitverse.vercel.app/achievements/proxima-pioneer/</id>
+    <updated>2026-10-17T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://mygitverse.vercel.app/achievements/proxima-pioneer/"></link>
+    <summary type="text">GitHub staff: contributed to the Proxima proof of concept</summary>
+  </entry>
+  <entry>
+    <title>Proxima Staffshipper</title>
+    <id>https://mygitverse.vercel.app/achievements/proxima-staffshipper/</id>
+    <updated>2026-10-17T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://mygitverse.vercel.app/achievements/proxima-staffshipper/"></link>
+    <summary type="text">GitHub staff: shipped the Proxima staffship instance</summary>
+  </entry>
+  <entry>
+    <title>Proxima Staffuser</title>
+    <id>https://mygitverse.vercel.app/achievements/proxima-staffuser/</id>
+    <updated>2026-10-17T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://mygitverse.vercel.app/achievements/proxima-staffuser/"></link>
+    <summary type="text">GitHub staff: your team was onboarded to Proxima</summary>
+  </entry>
+</feed>

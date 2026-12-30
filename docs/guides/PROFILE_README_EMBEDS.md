@@ -37,6 +37,8 @@ https://mygitverse.vercel.app/result?u=octocat
 
 Paste any of these recipes into the `README.md` of your `<username>/<username>` repository.
 
+Public reports also have a **Copy as Markdown** button for copying the achievement summary and a **Profile README badge** section with this badge for your username, ready to copy.
+
 ### Recipe 1: Direct Shield Badge
 
 A lightweight blue [Shields.io](https://shields.io) badge that links to your GitVerse report:

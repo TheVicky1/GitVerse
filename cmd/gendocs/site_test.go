@@ -7,9 +7,11 @@ import (
 	"fmt"
 	"html"
 	"image/png"
+	"os"
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 	"unicode/utf8"
 
 	"github.com/TheVicky1/GitVerse/internal/catalog"
@@ -614,5 +616,157 @@ func TestOpenSearchXMLAndLink(t *testing.T) {
 	wantLink := `<link rel="search" type="application/opensearchdescription+xml" title="GitVerse" href="/opensearch.xml">`
 	if !strings.Contains(string(pages["site/index.html"]), wantLink) {
 		t.Errorf("site/index.html missing %s", wantLink)
+	}
+}
+
+func TestAtomFeedAndLink(t *testing.T) {
+	raw, err := os.ReadFile("../../site/feed.xml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc atomDocument
+	if err := xml.Unmarshal(raw, &doc); err != nil {
+		t.Fatalf("invalid Atom XML: %v", err)
+	}
+	if doc.XMLName.Space != "http://www.w3.org/2005/Atom" || doc.XMLName.Local != "feed" {
+		t.Errorf("unexpected root element: %+v", doc.XMLName)
+	}
+	if doc.Title == "" || doc.ID != webui.SiteURL+"feed.xml" || doc.Author.Name == "" {
+		t.Errorf("missing feed metadata: %+v", doc)
+	}
+	if _, err := time.Parse(time.RFC3339, doc.Updated); err != nil {
+		t.Errorf("invalid feed updated time %q: %v", doc.Updated, err)
+	}
+	if doc.Updated != catalog.LastVerified+"T00:00:00Z" {
+		t.Errorf("feed updated = %q, want catalog verification date", doc.Updated)
+	}
+	if len(doc.Entries) != len(catalog.Achievements) {
+		t.Fatalf("feed has %d entries, want %d", len(doc.Entries), len(catalog.Achievements))
+	}
+	seen := map[string]bool{}
+	for i, e := range doc.Entries {
+		a := catalog.Achievements[i]
+		want := webui.SiteURL + "achievements/" + a.Slug + "/"
+		if e.Title != a.Name || e.ID != want || e.Link.Href != want || e.Updated != doc.Updated {
+			t.Errorf("entry %d = %+v, want %s (%s)", i, e, a.Name, want)
+		}
+		if seen[e.ID] {
+			t.Errorf("duplicate entry id %q", e.ID)
+		}
+		seen[e.ID] = true
+		if a.HowToEarn != "" && (e.Summary == nil || e.Summary.Body != a.HowToEarn) {
+			t.Errorf("entry %q has incorrect summary: %+v", e.ID, e.Summary)
+		}
+	}
+	generated, err := atomFeed()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(generated) != string(raw) {
+		t.Error("site/feed.xml differs from generated feed")
+	}
+
+	pages, err := sitePages()
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantLink := `<link rel="alternate" type="application/atom+xml" title="GitVerse Achievements" href="/feed.xml">`
+	for _, p := range []string{"site/index.html", "site/achievements/index.html"} {
+		if !strings.Contains(string(pages[p]), wantLink) {
+			t.Errorf("%s missing %s", p, wantLink)
+		}
+	}
+}
+
+func TestAtomFeedEscapingAndEmptyCatalog(t *testing.T) {
+	original := catalog.Achievements
+	t.Cleanup(func() { catalog.Achievements = original })
+
+	name := "A & B <C> \"D\" 日本語"
+	catalog.Achievements = []catalog.Achievement{
+		{Slug: "special", Name: name, HowToEarn: "<script> & more"},
+		{Slug: "no-summary", Name: "No summary"},
+	}
+	raw, err := atomFeed()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc atomDocument
+	if err := xml.Unmarshal(raw, &doc); err != nil {
+		t.Fatal(err)
+	}
+	if len(doc.Entries) != 2 {
+		t.Fatalf("got %d entries, want 2", len(doc.Entries))
+	}
+	if doc.Entries[0].Title != name {
+		t.Errorf("title = %q, want %q", doc.Entries[0].Title, name)
+	}
+	if s := doc.Entries[0].Summary; s == nil || s.Body != "<script> & more" {
+		t.Errorf("incorrect escaped summary: %+v", s)
+	}
+	if strings.Contains(string(raw), "<script>") {
+		t.Error("feed contains unescaped markup")
+	}
+	if doc.Entries[1].Summary != nil {
+		t.Errorf("expected no summary, got %+v", doc.Entries[1].Summary)
+	}
+
+	catalog.Achievements = nil
+	raw, err = atomFeed()
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc = atomDocument{}
+	if err := xml.Unmarshal(raw, &doc); err != nil {
+		t.Fatal(err)
+	}
+	if len(doc.Entries) != 0 || doc.ID == "" {
+		t.Errorf("unexpected empty feed: %+v", doc)
+	}
+}
+
+func TestSitePages_openGraphTypeAndLocale(t *testing.T) {
+	pages, err := sitePages()
+	if err != nil {
+		t.Fatal(err)
+	}
+	articles := 0
+	for path, b := range pages {
+		if !strings.HasSuffix(path, ".html") || !strings.Contains(string(b), `property="og:title"`) {
+			continue
+		}
+		slug, badge := strings.CutPrefix(path, "site/achievements/")
+		want := "website"
+		if path == "site/methodology/index.html" || badge && slug != "index.html" {
+			want = "article"
+			articles++
+		}
+		for _, tag := range []string{
+			`<meta property="og:type" content="` + want + `">`,
+			`<meta property="og:locale" content="en_US">`,
+		} {
+			if strings.Count(string(b), tag) != 1 {
+				t.Errorf("%s: want one %s", path, tag)
+			}
+		}
+	}
+	if want := len(catalog.Achievements) + 1; articles != want {
+		t.Errorf("%d article pages, want %d", articles, want)
+	}
+}
+
+func TestRobotsTxt_rulesAndSitemap(t *testing.T) {
+	robots := robotsTxt()
+	for _, want := range []string{
+		"Disallow: /auth/",
+		"Disallow: /api/",
+		"Disallow: /result",
+		"User-agent: GPTBot\nAllow: /",
+		"User-agent: ClaudeBot\nAllow: /",
+		"Sitemap: " + webui.SiteURL + "sitemap.xml",
+	} {
+		if !strings.Contains(robots, want) {
+			t.Errorf("robots.txt missing %q; got:\n%s", want, robots)
+		}
 	}
 }

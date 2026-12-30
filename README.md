@@ -372,7 +372,7 @@ GitVerse is crafted and maintained with care by **[Vicky Patel](https://github.c
 <div align="center">
 
 <!-- contributors:start -->
-[![Contributors Count](https://img.shields.io/badge/CONTRIBUTORS-23-d4af37?style=for-the-badge)](https://github.com/TheVicky1/GitVerse/graphs/contributors)
+[![Contributors Count](https://img.shields.io/badge/CONTRIBUTORS-24-d4af37?style=for-the-badge)](https://github.com/TheVicky1/GitVerse/graphs/contributors)
 
 <table>
   <tr>
@@ -391,18 +391,19 @@ GitVerse is crafted and maintained with care by **[Vicky Patel](https://github.c
     <td align="center"><a href="https://github.com/CodedStars-hub"><img src="https://avatars.githubusercontent.com/u/263659101?v=4&s=100" width="72" height="72" alt="@CodedStars-hub" style="border-radius:50%;"/><br /><sub><b>@CodedStars-hub</b></sub></a></td>
     <td align="center"><a href="https://github.com/flaviomartil"><img src="https://avatars.githubusercontent.com/u/60192455?v=4&s=100" width="72" height="72" alt="@flaviomartil" style="border-radius:50%;"/><br /><sub><b>@flaviomartil</b></sub></a></td>
     <td align="center"><a href="https://github.com/loaff123"><img src="https://avatars.githubusercontent.com/u/133622825?v=4&s=100" width="72" height="72" alt="@loaff123" style="border-radius:50%;"/><br /><sub><b>@loaff123</b></sub></a></td>
-    <td align="center"><a href="https://github.com/alphan3231"><img src="https://avatars.githubusercontent.com/u/72256566?v=4&s=100" width="72" height="72" alt="@alphan3231" style="border-radius:50%;"/><br /><sub><b>@alphan3231</b></sub></a></td>
+    <td align="center"><a href="https://github.com/nourddinak"><img src="https://avatars.githubusercontent.com/u/123008690?v=4&s=100" width="72" height="72" alt="@nourddinak" style="border-radius:50%;"/><br /><sub><b>@nourddinak</b></sub></a></td>
   </tr>
   <tr>
+    <td align="center"><a href="https://github.com/alphan3231"><img src="https://avatars.githubusercontent.com/u/72256566?v=4&s=100" width="72" height="72" alt="@alphan3231" style="border-radius:50%;"/><br /><sub><b>@alphan3231</b></sub></a></td>
     <td align="center"><a href="https://github.com/AS0790"><img src="https://avatars.githubusercontent.com/u/240795210?v=4&s=100" width="72" height="72" alt="@AS0790" style="border-radius:50%;"/><br /><sub><b>@AS0790</b></sub></a></td>
     <td align="center"><a href="https://github.com/DevByPurva"><img src="https://avatars.githubusercontent.com/u/167107059?v=4&s=100" width="72" height="72" alt="@DevByPurva" style="border-radius:50%;"/><br /><sub><b>@DevByPurva</b></sub></a></td>
     <td align="center"><a href="https://github.com/jay23606"><img src="https://avatars.githubusercontent.com/u/4602056?v=4&s=100" width="72" height="72" alt="@jay23606" style="border-radius:50%;"/><br /><sub><b>@jay23606</b></sub></a></td>
     <td align="center"><a href="https://github.com/jwalith4418-Mj"><img src="https://avatars.githubusercontent.com/u/232281058?v=4&s=100" width="72" height="72" alt="@jwalith4418-Mj" style="border-radius:50%;"/><br /><sub><b>@jwalith4418-Mj</b></sub></a></td>
     <td align="center"><a href="https://github.com/MentalOfCrow"><img src="https://avatars.githubusercontent.com/u/145018989?v=4&s=100" width="72" height="72" alt="@MentalOfCrow" style="border-radius:50%;"/><br /><sub><b>@MentalOfCrow</b></sub></a></td>
     <td align="center"><a href="https://github.com/PrathamShenoy14"><img src="https://avatars.githubusercontent.com/u/140513705?v=4&s=100" width="72" height="72" alt="@PrathamShenoy14" style="border-radius:50%;"/><br /><sub><b>@PrathamShenoy14</b></sub></a></td>
-    <td align="center"><a href="https://github.com/rajvveer"><img src="https://avatars.githubusercontent.com/u/121601167?v=4&s=100" width="72" height="72" alt="@rajvveer" style="border-radius:50%;"/><br /><sub><b>@rajvveer</b></sub></a></td>
   </tr>
   <tr>
+    <td align="center"><a href="https://github.com/rajvveer"><img src="https://avatars.githubusercontent.com/u/121601167?v=4&s=100" width="72" height="72" alt="@rajvveer" style="border-radius:50%;"/><br /><sub><b>@rajvveer</b></sub></a></td>
     <td align="center"><a href="https://github.com/Song-d-s"><img src="https://avatars.githubusercontent.com/u/110221789?v=4&s=100" width="72" height="72" alt="@Song-d-s" style="border-radius:50%;"/><br /><sub><b>@Song-d-s</b></sub></a></td>
     <td align="center"><a href="https://github.com/suirindo"><img src="https://avatars.githubusercontent.com/u/45725946?v=4&s=100" width="72" height="72" alt="@suirindo" style="border-radius:50%;"/><br /><sub><b>@suirindo</b></sub></a></td>
   </tr>

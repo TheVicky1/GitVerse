@@ -29,7 +29,8 @@ This directory contains in-depth architectural specifications, development proce
 * [**Technical SEO, Structured Data & Search Indexing Guide**](guides/TECHNICAL_SEO_GUIDE.md) - Static generation, crawl control, JSON-LD structured data and SEO verification.
 
 ### 🚀 Operations & Quality Assurance
-* [**Testing Strategy**](TESTING.md) & [**Canary & Fixtures Guide**](guides/CANARY_AND_FIXTURES_GUIDE.md) — Weekly canary test suites, unit testing, and gzipped HTML fixtures.
+* [**Testing Strategy**](TESTING.md) & [**WebUI JavaScript Testing Guide**](guides/WEBUI_TESTING_GUIDE.md) — Unit testing layers, zero-dependency `node:test` frontend tests, and VM fake DOM harnesses.
+* [**Canary & Fixtures Guide**](guides/CANARY_AND_FIXTURES_GUIDE.md) — Weekly canary test suites and gzipped HTML fixtures.
 * [**Release Management**](RELEASE_MANAGEMENT.md) — Semantic Versioning policy, tag governance (`v1.0`–`v1.3`), and release checklists.
 * [**Product Roadmap**](ROADMAP.md) — Verified milestone implementation and future platform enhancements.
 * [**Troubleshooting Runbook**](TROUBLESHOOTING.md) & [**Auth Troubleshooting**](TROUBLESHOOTING_AUTH.md) — Rate limits, token scopes, and build fixes.

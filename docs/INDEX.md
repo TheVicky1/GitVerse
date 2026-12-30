@@ -44,6 +44,7 @@
 
 ## Testing, Quality & Accessibility
 * [Testing Strategy](TESTING.md)
+* [WebUI JavaScript Testing Guide](guides/WEBUI_TESTING_GUIDE.md)
 * [Canary & Gzipped HTML Fixtures Guide](guides/CANARY_AND_FIXTURES_GUIDE.md)
 * [Writing Your First Go Test](tutorials/WRITING_YOUR_FIRST_TEST.md)
 * [Accessibility (WCAG 2.1)](ACCESSIBILITY.md)

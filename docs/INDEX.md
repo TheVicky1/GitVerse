@@ -15,18 +15,21 @@
 ## CLI, Web & Automation Guides
 * [CLI Reference](CLI_REFERENCE.md)
 * [CLI Terminal Output & Flags](guides/CLI_OUTPUT_AND_FLAGS.md)
+* [Shell Completions Guide](guides/SHELL_COMPLETIONS_GUIDE.md)
 * [GitHub CLI (`gh`) Integration](guides/GITHUB_CLI_INTEGRATION.md)
 * [GitHub Actions & Cron Badge Tracking](guides/GITHUB_ACTIONS_BADGE_AUTOMATION.md)
 * [Technical SEO, Structured Data & Search Indexing Guide](guides/TECHNICAL_SEO_GUIDE.md)
 * [Content-Negotiated Markdown (`Accept: text/markdown`)](guides/MARKDOWN_CONTENT_NEGOTIATION.md)
 * [Profile Highlights Guide](guides/PROFILE_HIGHLIGHTS_GUIDE.md)
 * [Profile README Embeds](guides/PROFILE_README_EMBEDS.md)
+* [Static Site & Portfolio Integration Guide](guides/PORTFOLIO_INTEGRATION_GUIDE.md)
 * [Rate Limit & Header Cookbook](guides/RATE_LIMIT_COOKBOOK.md)
 
 ## Achievement Playbooks
 * [Galaxy Brain Guide](guides/GALAXY_BRAIN_GUIDE.md)
 * [Pair Extraordinaire Guide](guides/PAIR_EXTRAORDINAIRE_GUIDE.md)
 * [Public Sponsor Guide](guides/PUBLIC_SPONSOR_GUIDE.md)
+* [Finishing Touch Guide](guides/FINISHING_TOUCH_GUIDE.md)
 * [Retired, Disabled & Staff Badges Archive](guides/RETIRED_AND_DISABLED_BADGES.md)
 
 ## Deployment, Infrastructure & Security
@@ -55,8 +58,10 @@
 * [Contributing Overview](README.md)
 * [Development Guide](DEVELOPMENT.md)
 * [Local Toolchain Guide (Makefile & verify-all)](guides/LOCAL_TOOLCHAIN_GUIDE.md)
+* [Local Development Server Guide (cmd/devserver)](setup/LOCAL_DEV_SERVER_GUIDE.md)
 * [Beginner's Contribution Guide](CONTRIBUTING-BEGINNERS.md)
 * [Windows Setup Guide](CONTRIBUTING-WINDOWS.md)
+* [Windows Installation Guide (Go, Binary & PowerShell)](setup/WINDOWS_POWERSHELL_INSTALLATION.md)
 * [VS Code Setup Guide](setup/VSCODE_SETUP_GUIDE.md)
 * [Open Issues & Good First Issues Catalog](GITHUB_BEGINNER_ISSUES.md)
 * [Git & GitHub Cheatsheet](GIT_CHEATSHEET.md)

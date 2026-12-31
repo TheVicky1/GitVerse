@@ -3,6 +3,7 @@ package web
 
 import (
 	"embed"
+	"fmt"
 	"math"
 	"mime"
 	"net/http"
@@ -77,6 +78,13 @@ func Markdown(w http.ResponseWriter, r *http.Request) {
 	if body == nil { // a page added later should not stay a cached 404 for long
 		body, status = notFoundMarkdown(), http.StatusNotFound
 		w.Header().Set("Cache-Control", "public, s-maxage=60")
+	} else {
+		p := strings.Trim(r.URL.Query().Get("path"), "/")
+		canonical := webui.SiteURL
+		if p != "" {
+			canonical = webui.SiteURL + p + "/"
+		}
+		w.Header().Set("Link", fmt.Sprintf("<%s>; rel=\"canonical\"", canonical))
 	}
 	w.WriteHeader(status)
 	if r.Method == http.MethodGet {

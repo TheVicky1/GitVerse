@@ -45,6 +45,39 @@ func TestMarkdown_servesEveryPageTwin(t *testing.T) {
 	}
 }
 
+func TestMarkdown_canonicalLinkHeader(t *testing.T) {
+	for path, canonical := range map[string]string{
+		"":                          "https://mygitverse.vercel.app/",
+		"/":                         "https://mygitverse.vercel.app/",
+		"achievements":              "https://mygitverse.vercel.app/achievements/",
+		"achievements/":             "https://mygitverse.vercel.app/achievements/",
+		"achievements/pull-shark/":  "https://mygitverse.vercel.app/achievements/pull-shark/",
+		"/achievements/pull-shark/": "https://mygitverse.vercel.app/achievements/pull-shark/",
+		"about/":                    "https://mygitverse.vercel.app/about/",
+	} {
+		w := serveMarkdown("GET", path)
+		if w.Code != 200 {
+			t.Errorf("%q: status %d, want 200", path, w.Code)
+		}
+		want := "<" + canonical + `>; rel="canonical"`
+		if got := w.Header().Get("Link"); got != want {
+			t.Errorf("%q: Link = %q, want %q", path, got, want)
+		}
+	}
+	for _, path := range []string{"__ora-404-probe-79rn61ru", "achievements/nope/", "../web/markdown.go"} {
+		w := serveMarkdown("GET", path)
+		if w.Code != 404 {
+			t.Errorf("%q: status %d, want 404", path, w.Code)
+		}
+		if got := w.Header().Get("Link"); got != "" {
+			t.Errorf("%q: 404 response has Link %q, want none", path, got)
+		}
+	}
+	if w := serveMarkdown("HEAD", ""); w.Code != 200 || w.Header().Get("Link") != `<https://mygitverse.vercel.app/>; rel="canonical"` {
+		t.Errorf("HEAD: status %d, Link %q", w.Code, w.Header().Get("Link"))
+	}
+}
+
 // An agent that asks for Markdown and hits a dead link gets a 404 it can read: a Markdown
 // body that says what happened and where to look instead.
 func TestMarkdown_unknownPathIsA404WithAMarkdownBody(t *testing.T) {

@@ -7,7 +7,7 @@ import (
 )
 
 // completionFlags is the single source of truth for the flags the scripts complete.
-var completionFlags = []string{"--badge", "--all", "--json", "--markdown", "--no-color", "--version", "--help"}
+var completionFlags = []string{"--badge", "--all", "--json", "--markdown", "--no-color", "--quiet", "--version", "--help"}
 
 // completionShells lists the shells Completion can generate a script for.
 var completionShells = []string{"bash", "zsh", "fish", "powershell"}
@@ -18,6 +18,7 @@ var flagDescriptions = map[string]string{
 	"--json":     "print the report as JSON",
 	"--markdown": "print the report as a Markdown table",
 	"--no-color": "plain text output",
+	"--quiet":    "omit the star request footer in text output (-q)",
 	"--version":  "print the version",
 	"--help":     "show help",
 }

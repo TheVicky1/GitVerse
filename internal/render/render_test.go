@@ -225,6 +225,16 @@ func TestText_aheadOfGitHubSaysSo(t *testing.T) {
 	}
 }
 
+func TestText_quietOmitsStarLine(t *testing.T) {
+	out := text(t, demoReport(t), Options{Quiet: true})
+	if strings.Contains(out, StarLine(false)) {
+		t.Errorf("quiet output contains the star line")
+	}
+	if out != text(t, demoReport(t), Options{}) {
+		t.Errorf("quiet changed the report rows or notes")
+	}
+}
+
 func TestStarLine(t *testing.T) {
 	if got := StarLine(false); got != "  ★ Found it useful? Star it: https://github.com/TheVicky1/GitVerse" {
 		t.Fatalf("star line = %q", got)

@@ -187,6 +187,20 @@ func faqLD(qas []catalog.QA) template.JS {
 	return ld(map[string]interface{}{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": items})
 }
 
+func webPageSpeakableLD(url, name, description string) template.JS {
+	return ld(map[string]interface{}{
+		"@context":    "https://schema.org",
+		"@type":       "WebPage",
+		"name":        name,
+		"description": description,
+		"url":         url,
+		"speakable": map[string]interface{}{
+			"@type":       "SpeakableSpecification",
+			"cssSelector": []string{"h1", ".lede"},
+		},
+	})
+}
+
 func breadcrumbLD(crumbs []webui.Crumb) template.JS {
 	items := make([]map[string]interface{}, len(crumbs))
 	for i, c := range crumbs {
@@ -303,6 +317,9 @@ func sitePages() (map[string][]byte, error) {
 				websiteLD(),
 				organizationLD(),
 				faqLD(siteFAQ()),
+				webPageSpeakableLD(webui.SiteURL,
+					"GitHub Achievements Checker: tiers & progress · GitVerse",
+					"Free GitHub achievement tracker and checker. See badges, current tiers and available milestones for any public GitHub profile. Web app and Go CLI."),
 			},
 			Data: map[string]interface{}{"Earnable": earnable, "FAQ": siteFAQ(), "Install": webui.Install,
 				"Summary": kindSummary(), "Count": len(catalog.Achievements), "HighlightCount": len(catalog.Highlights)},

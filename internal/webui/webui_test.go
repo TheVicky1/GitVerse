@@ -513,6 +513,50 @@ func TestGeneratedSite_fontPreloadAndBadgeImageAttributes(t *testing.T) {
 	})
 }
 
+func TestRender_homeImagesDecodeAsyncAndWordmarkHasDimensions(t *testing.T) {
+	type medal struct{ Slug, Name, Image string }
+	b, err := Render(Page{
+		Path: "index.html", URL: SiteURL, Title: "T", Description: "D", Content: "home.html",
+		Data: map[string]any{
+			"Earnable": []medal{{Slug: "pull-shark", Name: "Pull Shark", Image: "https://example.test/pull.png"}},
+			"Count":    1,
+			"Install":  Install,
+			"FAQ":      []struct{ Q, A string }{{Q: "Q", A: "A"}},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	brands, medals := 0, 0
+	for _, tag := range tagStrings(string(b), "img") {
+		switch {
+		case strings.Contains(tag, `class="brand-wordmark"`):
+			brands++
+			for _, want := range []string{`width="280"`, `height="66"`, `decoding="async"`} {
+				if !strings.Contains(tag, want) {
+					t.Errorf("brand-wordmark lacks %s (tag: %s)", want, tag)
+				}
+			}
+		case strings.Contains(tag, `class="medal-img"`):
+			medals++
+			if !strings.Contains(tag, `decoding="async"`) {
+				t.Errorf("home medal-img lacks decoding=\"async\" (tag: %s)", tag)
+			}
+			for _, want := range []string{`width="88"`, `height="88"`} {
+				if !strings.Contains(tag, want) {
+					t.Errorf("home medal-img lacks %s (tag: %s)", want, tag)
+				}
+			}
+		}
+	}
+	if brands != 1 {
+		t.Errorf("got %d brand wordmark images, want 1", brands)
+	}
+	if medals != 1 {
+		t.Errorf("got %d home medal images, want 1", medals)
+	}
+}
+
 func TestLayoutIncludesBadgeCDNHints(t *testing.T) {
 	b, err := Render(Page{
 		Path:        "404.html",

@@ -822,6 +822,37 @@ func TestSitePages_imageTypeAndTwitterCard(t *testing.T) {
 	}
 }
 
+func TestSitePages_imagesDecodeAsyncAndWordmarkHasDimensions(t *testing.T) {
+	pages, err := sitePages()
+	if err != nil {
+		t.Fatal(err)
+	}
+	const wordmark = `<img class="brand-wordmark" src="/gitverse-wordmark-transparent.png" width="280" height="66" alt="GitVerse" decoding="async">`
+	n := 0
+	for path, b := range pages {
+		if !strings.HasSuffix(path, ".html") {
+			continue
+		}
+		n++
+		if got := strings.Count(string(b), wordmark); got != 1 {
+			t.Errorf("%s: got %d brand wordmarks with dimensions and async decoding, want 1", path, got)
+		}
+	}
+	if n == 0 {
+		t.Fatal("no html pages generated")
+	}
+	home := string(pages["site/index.html"])
+	medals := regexp.MustCompile(`<img class="medal-img"[^>]*>`).FindAllString(home, -1)
+	if len(medals) == 0 {
+		t.Fatal("home page has no medal images")
+	}
+	for i, tag := range medals {
+		if !strings.Contains(tag, `decoding="async"`) {
+			t.Errorf("home medal image #%d lacks decoding=\"async\": %s", i+1, tag)
+		}
+	}
+}
+
 func TestRobotsTxt_rulesAndSitemap(t *testing.T) {
 	robots := robotsTxt()
 	for _, want := range []string{

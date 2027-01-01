@@ -57,11 +57,26 @@ func TestChallenge_isS256(t *testing.T) {
 }
 
 func TestAuthorize(t *testing.T) {
-	u, _ := url.Parse(DefaultGitHub().Authorize("cid", "https://x.test/auth/callback", "nonce", "chal"))
+	verifier := "the-pkce-verifier"
+	u, err := url.Parse(DefaultGitHub().Authorize("cid", "https://x.test/auth/callback", "nonce", Challenge(verifier)))
+	if err != nil {
+		t.Fatalf("parse authorize URL: %v", err)
+	}
 	q := u.Query()
-	if u.Host != "github.com" || q.Get("client_id") != "cid" || q.Get("scope") != "repo" || q.Get("state") != "nonce" ||
-		q.Get("redirect_uri") != "https://x.test/auth/callback" || q.Get("code_challenge") != "chal" || q.Get("code_challenge_method") != "S256" {
-		t.Fatalf("authorize URL = %s", u)
+	want := map[string]string{
+		"client_id": "cid", "redirect_uri": "https://x.test/auth/callback", "scope": "repo", "state": "nonce",
+		"code_challenge": Challenge(verifier), "code_challenge_method": "S256", "allow_signup": "false",
+	}
+	if u.Host != "github.com" {
+		t.Errorf("authorize host = %q, want github.com", u.Host)
+	}
+	for key, value := range want {
+		if got := q[key]; len(got) != 1 || got[0] != value {
+			t.Errorf("authorize query %q = %q, want [%q]", key, got, value)
+		}
+	}
+	if len(q) != len(want) {
+		t.Errorf("authorize query = %v, want only %d parameters", q, len(want))
 	}
 }
 
@@ -143,6 +158,35 @@ func TestExchange_badCodeIsErrExchange_andHidesTheSecret(t *testing.T) {
 	_, err := f.endpoints().Exchange(context.Background(), "cid", "csecret", "bad", "r", "v")
 	if !errors.Is(err, ErrExchange) || strings.Contains(err.Error(), "csecret") {
 		t.Fatalf("err = %v", err)
+	}
+}
+
+func TestExchange_errorResponsesHideTheSecret(t *testing.T) {
+	cases := map[string]struct {
+		status int
+		body   string
+	}{
+		"HTTP 500":           {http.StatusInternalServerError, `<html>Internal Server Error</html>`},
+		"empty access token": {http.StatusOK, `{"access_token":""}`},
+		"invalid JSON":       {http.StatusOK, `{not-json`},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			token := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.WriteHeader(tc.status)
+				_, _ = io.WriteString(w, tc.body)
+			}))
+			defer token.Close()
+			g := DefaultGitHub()
+			g.TokenURL = token.URL
+			got, err := g.Exchange(context.Background(), "cid", "sensitive-client-secret", "code", "r", "v")
+			if err == nil || got != "" {
+				t.Fatalf("Exchange = %q, %v; want empty token and error", got, err)
+			}
+			if !errors.Is(err, ErrExchange) || strings.Contains(err.Error(), "sensitive-client-secret") {
+				t.Fatalf("Exchange error = %v; want ErrExchange without client secret", err)
+			}
+		})
 	}
 }
 

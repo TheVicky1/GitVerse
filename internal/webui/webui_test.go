@@ -89,6 +89,36 @@ func TestRel(t *testing.T) {
 	}
 }
 
+func TestRel_rewritesInternalAndPreservesExternal(t *testing.T) {
+	for u, want := range map[string]string{
+		SiteURL:                             "/",
+		SiteURL + "check/":                  "/check/",
+		SiteURL + "check/?user=a#b":         "/check/?user=a#b",
+		"https://github.com/TheVicky1":      "https://github.com/TheVicky1",
+		"https://example.com/check/":        "https://example.com/check/",
+		"http://mygitverse.vercel.app/faq/": "http://mygitverse.vercel.app/faq/",
+		"/about/":                           "/about/",
+		"":                                  "",
+	} {
+		if got := Rel(u); got != want {
+			t.Errorf("Rel(%q) = %q, want %q", u, got, want)
+		}
+	}
+}
+
+func TestRenderFragment_unknownTemplateErrors(t *testing.T) {
+	b, err := RenderFragment("missing", nil)
+	if err == nil {
+		t.Fatal("RenderFragment(missing) returned no error")
+	}
+	if !strings.Contains(err.Error(), "missing") {
+		t.Errorf("error does not name the template: %v", err)
+	}
+	if len(b) != 0 {
+		t.Errorf("RenderFragment(missing) returned output: %q", b)
+	}
+}
+
 func TestInitials(t *testing.T) {
 	for name, want := range map[string]string{
 		"Heart On Your Sleeve": "HO", "YOLO": "Y", "open sourcerer": "OS", "": "", "Édith Piaf": "ÉP",

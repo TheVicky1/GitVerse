@@ -33,6 +33,38 @@ func TestStand_tierBoundaries(t *testing.T) {
 	}
 }
 
+func TestStand_edgeCases(t *testing.T) {
+	cases := []struct {
+		name     string
+		tiers    []int
+		official int
+		count    int
+		want     Standing
+	}{
+		{"negative count below first tier", pullShark, 0, -3, Standing{Target: 2, Remaining: 2}},
+		{"negative count at granted tier", pullShark, 1, -3,
+			Standing{Tier: 1, Count: 2, Floor: 2, Target: 16, Remaining: 14}},
+		{"unknown first threshold", []int{0, 8, 16, 64}, 0, 5,
+			Standing{Count: 5, Remaining: -5}},
+		{"unknown next threshold", []int{0, 16, 128, 0}, 0, 128,
+			Standing{Tier: 3, Count: 128, Floor: 128, Remaining: -128, IsAhead: true}},
+		{"negative next threshold", []int{2, -1, 16}, 1, 5,
+			Standing{Tier: 1, Count: 5, Floor: 2, Target: -1, Remaining: -6}},
+		{"granted tier with negative threshold", []int{2, -1, 16}, 2, 5,
+			Standing{Tier: 2, Count: 5, Floor: -1, Target: 16, Remaining: 11}},
+		{"known tier after negative threshold", []int{2, -1, 16}, 1, 16,
+			Standing{Tier: 3, Count: 16, Floor: 16, IsMax: true, IsAhead: true}},
+		{"single tier below threshold", []int{2}, 0, 1, Standing{Count: 1, Target: 2, Remaining: 1}},
+		{"single tier reached", []int{2}, 0, 2, Standing{Tier: 1, Count: 2, Floor: 2, IsMax: true, IsAhead: true}},
+		{"empty tiers", []int{}, 1, 5, Standing{Count: 5, IsMax: true}},
+	}
+	for _, c := range cases {
+		if got := Stand(c.tiers, c.official, c.count); got != c.want {
+			t.Errorf("%s: Stand(%v, %d, %d) = %+v, want %+v", c.name, c.tiers, c.official, c.count, got, c.want)
+		}
+	}
+}
+
 func TestStand_betweenTiers(t *testing.T) {
 	s := Stand(pullShark, 3, 155)
 	if s.Tier != 3 || s.Count != 155 || s.Floor != 128 || s.Target != 1024 || s.Remaining != 869 || s.IsMax || s.IsAhead {

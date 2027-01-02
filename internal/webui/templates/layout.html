@@ -65,9 +65,9 @@
       <a class="brand" href="{{.Base}}"><img class="brand-wordmark" src="{{.Base}}gitverse-wordmark-transparent.png"
           alt="GitVerse"></a>
       <nav id="site-nav" aria-label="Site">
-        <a href="/check/">Track</a>
-        <a href="/achievements/">Explore</a>
-        <a href="/about/">About</a>
+        <a href="/check/"{{if eq .Section "check"}} aria-current="page"{{end}}>Track</a>
+        <a href="/achievements/"{{if eq .Section "achievements"}} aria-current="page"{{end}}>Explore</a>
+        <a href="/about/"{{if eq .Section "about"}} aria-current="page"{{end}}>About</a>
         <a href="{{.RepoURL}}" rel="noopener">GitHub</a>
         <button type="button" class="nav-link-btn" data-consent-reset hidden aria-hidden="true">Settings</button>
       </nav>

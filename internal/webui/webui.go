@@ -69,9 +69,12 @@ func Render(p Page) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	// Section is the page's top-level path segment ("check", "achievements", "about"), used to
+	// mark the matching site nav link with aria-current="page".
+	section, _, _ := strings.Cut(p.Path, "/")
 	var buf bytes.Buffer
 	err = t.ExecuteTemplate(&buf, "layout", map[string]any{
-		"P": p, "SiteURL": SiteURL, "RepoURL": RepoURL, "Base": BasePath, "GAID": GAMeasurementID,
+		"P": p, "Section": section, "SiteURL": SiteURL, "RepoURL": RepoURL, "Base": BasePath, "GAID": GAMeasurementID,
 	})
 	return buf.Bytes(), err
 }

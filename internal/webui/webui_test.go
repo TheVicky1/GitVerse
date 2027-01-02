@@ -546,3 +546,31 @@ func TestLayoutIncludesBadgeCDNHints(t *testing.T) {
 		t.Errorf("rendered layout missing dns-prefetch link for https://raw.githubusercontent.com")
 	}
 }
+
+// Each top-level page marks only its own nav link with aria-current="page".
+func TestRender_marksOnlyTheCurrentNavLink(t *testing.T) {
+	for _, tc := range []struct{ path, current string }{
+		{"check/index.html", "Track"},
+		{"achievements/index.html", "Explore"},
+		{"about/index.html", "About"},
+	} {
+		b, err := Render(Page{Path: tc.path, URL: SiteURL, Title: "T", Description: "D", Heading: "H", Content: "404.html"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		html := string(b)
+		for _, label := range []string{"Track", "Explore", "About"} {
+			tag := ">" + label + "</a>"
+			i := strings.Index(html, tag)
+			if i < 0 {
+				t.Fatalf("%s: nav lacks %s link", tc.path, label)
+			}
+			start := strings.LastIndex(html[:i], "<a ")
+			link := html[start : i+len(tag)]
+			hasCurrent := strings.Contains(link, `aria-current="page"`)
+			if want := label == tc.current; hasCurrent != want {
+				t.Errorf("%s: %s link aria-current present=%v, want %v (link: %s)", tc.path, label, hasCurrent, want, link)
+			}
+		}
+	}
+}

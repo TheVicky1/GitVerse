@@ -187,6 +187,18 @@ func faqLD(qas []catalog.QA) template.JS {
 	return ld(map[string]interface{}{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": items})
 }
 
+func softwareSourceCodeLD() template.JS {
+	return ld(map[string]interface{}{
+		"@context":            "https://schema.org",
+		"@type":               "SoftwareSourceCode",
+		"name":                "GitVerse",
+		"codeRepository":      webui.RepoURL,
+		"programmingLanguage": "Go",
+		"license":             "https://opensource.org/licenses/MIT",
+		"author":              map[string]interface{}{"@type": "Person", "name": "Vicky Patel", "url": "https://github.com/TheVicky1"},
+	})
+}
+
 func breadcrumbLD(crumbs []webui.Crumb) template.JS {
 	items := make([]map[string]interface{}, len(crumbs))
 	for i, c := range crumbs {
@@ -366,10 +378,14 @@ func sitePages() (map[string][]byte, error) {
 	for _, tp := range trustPages {
 		url := webui.SiteURL + tp.Slug + "/"
 		crumbs := []webui.Crumb{home, {Name: tp.Heading, URL: url}}
+		jsonld := []template.JS{breadcrumbLD(crumbs)}
+		if tp.Slug == "about" {
+			jsonld = append(jsonld, softwareSourceCodeLD())
+		}
 		pages = append(pages, webui.Page{
 			Path: tp.Slug + "/index.html", URL: url, Title: tp.Title, Description: tp.Description,
 			Heading: "", Content: "prose.html", Crumbs: nil,
-			JSONLD: []template.JS{breadcrumbLD(crumbs)},
+			JSONLD: jsonld,
 			Data:   map[string]interface{}{"Eyebrow": tp.Eyebrow, "Heading": tp.Heading, "Lede": tp.Lede, "Paras": tp.Paras, "ShowStar": tp.Slug == "about"},
 		})
 	}
